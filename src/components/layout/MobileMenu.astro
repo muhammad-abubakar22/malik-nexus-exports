@@ -1,0 +1,238 @@
+---
+import BrandMark from '../ui/BrandMark.astro';
+import Icon from '../ui/Icon.astro';
+import { PRIMARY_NAV, siteConfig, buildWhatsAppUrl } from '../../data/site.config';
+
+const whatsappHref = buildWhatsAppUrl('Hello Malik Nexus Exports, I would like to discuss a trade inquiry.');
+---
+
+<div
+  id="mobile-menu"
+  class="mobile-menu surface-forest no-print"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Site navigation"
+  aria-hidden="true"
+  data-open="false"
+  transition:persist="site-mobile-menu"
+>
+  <div class="container mobile-menu__inner">
+    <div class="mobile-menu__top">
+      <a href="/" class="mobile-menu__brand" aria-label="Malik Nexus Exports — Home">
+        <BrandMark />
+      </a>
+      <button
+        id="mobile-menu-close"
+        type="button"
+        class="mobile-menu__close"
+        aria-label="Close navigation menu"
+      >
+        <Icon name="close" size={20} />
+      </button>
+    </div>
+
+    <nav class="mobile-menu__nav" aria-label="Mobile navigation">
+      <ul class="mobile-menu__list">
+        {
+          PRIMARY_NAV.map((item, idx) => (
+            <li class="mobile-menu__item" style={`--item-index: ${idx};`}>
+              <a href={item.href} class="mobile-menu__link type-h2">
+                <span class="mobile-menu__index tabular-nums">0{idx + 1}</span>
+                <span>{item.label}</span>
+              </a>
+            </li>
+          ))
+        }
+        <li class="mobile-menu__item" style={`--item-index: ${PRIMARY_NAV.length};`}>
+          <a href="/contact" class="mobile-menu__link type-h2 mobile-menu__link--gold">
+            <span class="mobile-menu__index tabular-nums">0{PRIMARY_NAV.length + 1}</span>
+            <span>Request a quote</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="mobile-menu__footer">
+      <div class="mobile-menu__address">
+        <p class="type-eyebrow mobile-menu__label">Karachi Head Office</p>
+        <p class="type-small">
+          {siteConfig.address.line1}, {siteConfig.address.line2}, {siteConfig.address.city},{' '}
+          {siteConfig.address.country}
+        </p>
+      </div>
+      <div class="mobile-menu__contacts">
+        <a
+          href={`tel:${siteConfig.phones[0].replace(/\s+/g, '')}`}
+          class="mobile-menu__contact-link tabular-nums"
+        >
+          <Icon name="phone" size={15} />
+          <span>{siteConfig.phones[0]}</span>
+        </a>
+        <a
+          href={whatsappHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mobile-menu__contact-link mobile-menu__contact-link--whatsapp"
+        >
+          <Icon name="whatsapp" size={15} />
+          <span>Chat on WhatsApp</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .mobile-menu {
+    --brand-m-color: var(--color-sage);
+    --brand-wing-color: var(--color-gold-light);
+    --brand-wordmark-color: var(--color-canvas);
+    --brand-sub-color: rgba(252, 252, 250, 0.7);
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    height: 100dvh;
+    overflow-y: auto;
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-12px);
+    transition:
+      opacity 380ms var(--ease-out-editorial),
+      transform 380ms var(--ease-out-editorial),
+      visibility 0s linear 380ms;
+  }
+
+  .mobile-menu[data-open='true'] {
+    pointer-events: auto;
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 380ms var(--ease-out-editorial),
+      transform 380ms var(--ease-out-editorial),
+      visibility 0s linear 0s;
+  }
+
+  .mobile-menu__inner {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: 10px;
+    padding-bottom: 32px;
+  }
+
+  .mobile-menu__top {
+    height: var(--header-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--color-line-dark);
+  }
+
+  .mobile-menu__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--color-line-dark);
+    background: transparent;
+    color: var(--color-canvas);
+  }
+
+  .mobile-menu__nav {
+    padding-block: 32px;
+  }
+
+  .mobile-menu__list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .mobile-menu__item {
+    opacity: 0;
+    transform: translateY(20px);
+    transition:
+      opacity 420ms var(--ease-out-editorial),
+      transform 420ms var(--ease-out-editorial);
+    transition-delay: calc(160ms + var(--item-index, 0) * 70ms);
+  }
+
+  .mobile-menu[data-open='true'] .mobile-menu__item {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .mobile-menu__link {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding: 8px 0;
+    color: var(--color-canvas);
+  }
+
+  .mobile-menu__link--gold {
+    color: var(--color-gold-light);
+  }
+
+  .mobile-menu__index {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--color-sage);
+  }
+
+  .mobile-menu__footer {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding-top: 24px;
+    border-top: 1px solid var(--color-line-dark);
+  }
+
+  .mobile-menu__label {
+    color: var(--color-gold-light);
+    margin-bottom: 6px;
+  }
+
+  .mobile-menu__address p {
+    color: rgba(252, 252, 250, 0.8);
+  }
+
+  .mobile-menu__contacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .mobile-menu__contact-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--color-line-dark);
+    font-size: var(--type-small);
+    color: var(--color-canvas);
+  }
+
+  .mobile-menu__contact-link--whatsapp {
+    background-color: var(--color-gold-light);
+    border-color: var(--color-gold-light);
+    color: var(--color-forest-deep);
+    font-weight: 600;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-menu,
+    .mobile-menu__item {
+      transition-duration: 180ms;
+      transition-delay: 0ms;
+      transform: none;
+    }
+  }
+</style>

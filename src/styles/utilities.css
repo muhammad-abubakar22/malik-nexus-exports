@@ -1,0 +1,260 @@
+/* Container & 12-Column Architectural Grid */
+.container {
+  width: 100%;
+  max-width: calc(var(--container-max) + 2 * var(--gutter-outer));
+  margin-inline: auto;
+  padding-inline: var(--gutter-outer);
+}
+
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gutter);
+}
+
+@media (min-width: 768px) {
+  .grid-12 {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid-12 {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+.section-pad {
+  padding-block: var(--section-pad);
+}
+
+/* Architectural Surface Helpers */
+.surface-canvas {
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+.surface-stone {
+  background-color: var(--color-stone);
+  color: var(--color-ink);
+}
+
+.surface-mist {
+  background-color: var(--color-mist);
+  color: var(--color-ink);
+}
+
+.surface-forest {
+  --brand-m-color: var(--color-sage);
+  --brand-wing-color: var(--color-gold-light);
+  background-color: var(--color-forest-deep);
+  color: var(--color-canvas);
+}
+
+/* Hairline Dividers */
+.hairline-top {
+  border-top: 1px solid var(--color-line);
+}
+
+.hairline-bottom {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.rule-line {
+  display: block;
+  width: 100%;
+  height: 1px;
+  background-color: var(--color-line);
+  border: 0;
+  margin: 0;
+}
+
+.surface-forest .rule-line {
+  background-color: var(--color-line-dark);
+}
+
+/* Photography Treatment on White */
+.photo-grade {
+  filter: saturate(0.92) contrast(1.03);
+}
+
+.photo-frame {
+  border: 1px solid var(--color-line);
+  overflow: hidden;
+  background-color: var(--color-stone);
+}
+
+/* Inline Link Left-to-Right Underline */
+.link-underline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 3px;
+  font-size: var(--type-small);
+  font-weight: 500;
+  color: var(--color-forest);
+}
+
+.link-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 280ms var(--ease-out-editorial);
+}
+
+.link-underline:hover::after,
+.link-underline:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.link-underline .link-arrow {
+  display: inline-flex;
+  transition: transform var(--dur-micro) var(--ease-out-editorial);
+}
+
+.link-underline:hover .link-arrow,
+.link-underline:focus-visible .link-arrow {
+  transform: translateX(4px);
+}
+
+/* SplitRoll Pure-CSS Hover Vertical Text Mask */
+.split-roll {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+  line-height: 1.25;
+}
+
+.split-roll__track {
+  position: relative;
+  display: inline-block;
+}
+
+.split-roll__primary,
+.split-roll__clone {
+  display: block;
+  transition: transform 280ms var(--ease-out-editorial);
+}
+
+.split-roll__clone {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  width: 100%;
+}
+
+.split-roll-trigger:hover .split-roll__primary,
+.split-roll-trigger:focus-visible .split-roll__primary,
+.split-roll:hover .split-roll__primary,
+.split-roll:focus-visible .split-roll__primary {
+  transform: translateY(-100%);
+}
+
+.split-roll-trigger:hover .split-roll__clone,
+.split-roll-trigger:focus-visible .split-roll__clone,
+.split-roll:hover .split-roll__clone,
+.split-roll:focus-visible .split-roll__clone {
+  transform: translateY(-100%);
+}
+
+/* Screen-reader Only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Inner Page Navigation Row (BackLink + Breadcrumb) */
+.page-nav-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 18px;
+}
+
+/* GSAP Reveal Pre-Animation States (strictly gated under html.js) */
+html.js [data-reveal='fade'],
+html.js [data-reveal='up'] {
+  opacity: 0;
+}
+
+html.js [data-reveal='up'] {
+  transform: translateY(28px);
+}
+
+html.js [data-reveal='rule'] {
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+html.js [data-reveal='v-rule'] {
+  transform: scaleY(0);
+  transform-origin: top center;
+}
+
+html.js [data-reveal='mask'] {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+html.js [data-reveal='stagger'] > * {
+  opacity: 0;
+  transform: translateY(22px);
+}
+
+html.js [data-reveal='why-stagger'] > * {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+html.js [data-division-plate].divisions__plate--left,
+html.js [data-division-plate].divisions__plate--right {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+[data-parallax] {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-reveal='fade'],
+  html.js [data-reveal='up'],
+  html.js [data-reveal='rule'],
+  html.js [data-reveal='v-rule'],
+  html.js [data-reveal='mask'],
+  html.js [data-reveal='stagger'] > *,
+  html.js [data-reveal='why-stagger'] > *,
+  html.js [data-division-plate].divisions__plate--left,
+  html.js [data-division-plate].divisions__plate--right {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+  }
+
+  .split-roll-trigger:hover .split-roll__primary,
+  .split-roll-trigger:focus-visible .split-roll__primary,
+  .split-roll:hover .split-roll__primary,
+  .split-roll:focus-visible .split-roll__primary,
+  .split-roll-trigger:hover .split-roll__clone,
+  .split-roll-trigger:focus-visible .split-roll__clone,
+  .split-roll:hover .split-roll__clone,
+  .split-roll:focus-visible .split-roll__clone {
+    transform: none;
+  }
+}

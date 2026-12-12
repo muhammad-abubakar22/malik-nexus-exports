@@ -1,0 +1,363 @@
+---
+import { Picture } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/ui/Button.astro';
+import Icon from '../components/ui/Icon.astro';
+import BackLink from '../components/ui/BackLink.astro';
+import { siteConfig } from '../data/site.config';
+import { media } from '../data/media';
+import { isVisible } from '../utils/visibility';
+
+const visibleCredentials = siteConfig.credentials.filter((c) => isVisible(c.status));
+---
+
+<BaseLayout
+  title="About Us | Malik Nexus Exports"
+  description="Malik Nexus Exports SMC Pvt Ltd is a Karachi-based international trading and sourcing company operating Export and Import divisions."
+  headerTheme="light"
+  breadcrumbs={[
+    { name: 'Home', item: '/' },
+    { name: 'About', item: '/about' },
+  ]}
+>
+  <section class="about-hero surface-canvas">
+    <div class="container">
+      <div class="page-nav-row">
+        <BackLink href="/" label="Back to Home" />
+        <nav class="about-hero__breadcrumb type-eyebrow" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true"> / </span>
+          <span aria-current="page">About</span>
+        </nav>
+      </div>
+
+      <div class="grid-12 about-hero__grid">
+        <div class="about-hero__left">
+          <p class="type-eyebrow about-hero__eyebrow">{siteConfig.legalName}</p>
+          <h1 class="type-h1 about-hero__title" data-reveal="lines">
+            A Karachi trade house working in both directions.
+          </h1>
+        </div>
+
+        <div class="about-hero__right">
+          <p class="type-body about-hero__p">
+            Malik Nexus Exports SMC Pvt Ltd is a Pakistan-based international trading and sourcing
+            company headquartered in Karachi. We operate across global import, export, procurement,
+            and logistics coordination.
+          </p>
+          <p class="type-body about-hero__p">
+            Our trade activity spans agricultural commodities, food products, industrial materials,
+            biomedical and fire-safety equipment, solar systems, and commercial goods tailored to
+            buyer specifications.
+          </p>
+          <p class="type-body about-hero__p">
+            Operating simultaneous Export and Import divisions from one Karachi desk keeps our
+            international supplier and buyer corridors active in both directions.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 21:9 Harbour Plate -->
+  <section class="about-plate surface-canvas" aria-label="Maritime port operations">
+    <div class="container">
+      <div class="about-plate__frame photo-frame" data-reveal="mask" data-parallax="0.12">
+        <Picture
+          src={media.heroPortWide.src}
+          alt={media.heroPortWide.alt}
+          widths={[768, 1280, 1680]}
+          sizes="100vw"
+          formats={['avif', 'webp']}
+          fallbackFormat="jpg"
+          loading="lazy"
+          decoding="async"
+          class="about-plate__img photo-grade"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- Two-Division Recap -->
+  <section class="about-divisions surface-canvas section-pad" aria-labelledby="about-div-heading">
+    <div class="container">
+      <p class="type-eyebrow about-divisions__eyebrow">OPERATING MODEL</p>
+      <h2 id="about-div-heading" class="type-h2 about-divisions__heading" data-reveal="lines">
+        Simultaneous import &amp; export
+      </h2>
+
+      <div class="about-divisions__grid">
+        <article class="about-divisions__col">
+          <p class="type-eyebrow tabular-nums about-divisions__num">01 · EXPORT DIVISION</p>
+          <h3 class="type-h3 about-divisions__title">Pakistan-origin goods shipped out</h3>
+          <p class="type-body about-divisions__desc">
+            Nine export categories including Basmati and IRRI-6 rice, fresh onions and potatoes,
+            mangoes, Kinnow, sesame and groundnuts, Pink Himalayan and sea salt, animal feed and
+            dairy ingredients, apparel and leather goods, and seafood.
+          </p>
+          <a href="/exports" class="link-underline">
+            <span>View exports</span>
+            <span class="link-arrow" aria-hidden="true">
+              <Icon name="arrow" size={14} />
+            </span>
+          </a>
+        </article>
+
+        <article class="about-divisions__col">
+          <p class="type-eyebrow tabular-nums about-divisions__num">02 · IMPORT DIVISION</p>
+          <h3 class="type-h3 about-divisions__title">Global sourcing brought in</h3>
+          <p class="type-body about-divisions__desc">
+            Nine import categories spanning biomedical equipment, fire-safety systems, solar panels,
+            electronics, industrial chemicals, animal feed ingredients, betel nuts and coconut,
+            scrap and tyres, and machinery, hardware, and sanitary ware.
+          </p>
+          <a href="/imports" class="link-underline">
+            <span>View imports</span>
+            <span class="link-arrow" aria-hidden="true">
+              <Icon name="arrow" size={14} />
+            </span>
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Leadership -->
+  <section class="about-leadership surface-stone hairline-top hairline-bottom section-pad" aria-labelledby="about-lead-heading">
+    <div class="container">
+      <p class="type-eyebrow about-leadership__eyebrow">LEADERSHIP</p>
+      <h2 id="about-lead-heading" class="sr-only">Company Leadership</h2>
+
+      <div class="about-leadership__grid">
+        {
+          siteConfig.leadership.map((leader, idx) => (
+            <div class="about-leadership__item">
+              <p class="type-eyebrow tabular-nums about-leadership__idx">0{idx + 1}</p>
+              <p class="type-h2 about-leadership__name">{leader.name}</p>
+              <p class="type-eyebrow about-leadership__role">{leader.role}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Credentials & Office -->
+  <section class="about-office surface-canvas section-pad" aria-labelledby="about-office-heading">
+    <div class="container">
+      {
+        visibleCredentials.length > 0 && (
+          <div class="about-office__creds">
+            {visibleCredentials.map((cred) => (
+              <div class="about-office__cred">
+                <p class="type-eyebrow">{cred.label}</p>
+                <p class="type-body tabular-nums">{cred.value}</p>
+              </div>
+            ))}
+          </div>
+        )
+      }
+
+      <div class="about-office__row">
+        <div>
+          <p class="type-eyebrow about-office__eyebrow">HEAD OFFICE</p>
+          <h2 id="about-office-heading" class="type-h2 about-office__title">Karachi, Pakistan</h2>
+          <p class="type-body about-office__addr">
+            {siteConfig.address.line1}, {siteConfig.address.line2}, {siteConfig.address.city},{' '}
+            {siteConfig.address.country}
+          </p>
+        </div>
+
+        <Button href="/contact" label="Contact our desk" variant="primary-light" />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-hero {
+    padding-top: clamp(40px, 6vw, 72px);
+    padding-bottom: clamp(48px, 6vw, 80px);
+  }
+
+  .about-hero__breadcrumb {
+    color: var(--color-muted);
+  }
+
+  .about-hero__grid {
+    row-gap: 32px;
+    align-items: start;
+  }
+
+  .about-hero__left {
+    grid-column: 1 / -1;
+  }
+
+  .about-hero__right {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  @media (min-width: 1024px) {
+    .about-hero__left {
+      grid-column: 1 / span 6;
+    }
+
+    .about-hero__right {
+      grid-column: 8 / -1;
+    }
+  }
+
+  .about-hero__eyebrow {
+    color: var(--color-gold-text);
+    margin-bottom: 12px;
+  }
+
+  .about-hero__title {
+    color: var(--color-forest);
+  }
+
+  .about-hero__p {
+    color: var(--color-muted);
+  }
+
+  .about-plate__frame {
+    aspect-ratio: 16 / 9;
+    width: 100%;
+  }
+
+  @media (min-width: 1024px) {
+    .about-plate__frame {
+      aspect-ratio: 21 / 9;
+    }
+  }
+
+  .about-plate__frame :global(picture),
+  .about-plate__frame :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .about-divisions__eyebrow,
+  .about-leadership__eyebrow,
+  .about-office__eyebrow {
+    color: var(--color-gold-text);
+    margin-bottom: 12px;
+  }
+
+  .about-divisions__heading,
+  .about-office__title {
+    color: var(--color-forest);
+  }
+
+  .about-divisions__grid {
+    margin-top: clamp(32px, 5vw, 56px);
+    display: grid;
+    grid-template-columns: 1fr;
+    border-top: 1px solid var(--color-line);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  @media (min-width: 768px) {
+    .about-divisions__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .about-divisions__col {
+    padding: clamp(28px, 4vw, 48px) 0;
+  }
+
+  .about-divisions__col + .about-divisions__col {
+    border-top: 1px solid var(--color-line);
+  }
+
+  @media (min-width: 768px) {
+    .about-divisions__col {
+      padding: clamp(32px, 4vw, 52px);
+    }
+
+    .about-divisions__col:first-child {
+      padding-left: 0;
+      border-right: 1px solid var(--color-line);
+    }
+
+    .about-divisions__col:last-child {
+      padding-right: 0;
+      border-top: 0;
+    }
+  }
+
+  .about-divisions__num {
+    color: var(--color-gold-text);
+    margin-bottom: 12px;
+  }
+
+  .about-divisions__title {
+    color: var(--color-forest);
+    margin-bottom: 12px;
+  }
+
+  .about-divisions__desc {
+    color: var(--color-muted);
+    margin-bottom: 24px;
+  }
+
+  .about-leadership__grid {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  @media (min-width: 768px) {
+    .about-leadership__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 48px;
+    }
+  }
+
+  .about-leadership__item {
+    padding-top: 20px;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .about-leadership__idx {
+    color: var(--color-gold-text);
+    margin-bottom: 10px;
+  }
+
+  .about-leadership__name {
+    color: var(--color-forest);
+    margin-bottom: 8px;
+  }
+
+  .about-leadership__role {
+    color: var(--color-muted);
+  }
+
+  .about-office__creds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 48px;
+    padding-bottom: 32px;
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .about-office__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .about-office__addr {
+    color: var(--color-muted);
+    margin-top: 12px;
+  }
+</style>

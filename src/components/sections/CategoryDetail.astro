@@ -1,0 +1,1373 @@
+---
+import { Picture } from 'astro:assets';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import BackLink from '../ui/BackLink.astro';
+import CategoryTile from '../ui/CategoryTile.astro';
+import Lightbox from '../ui/Lightbox.astro';
+import type { Category, CategoryItem } from '../../types/content';
+import { exportCategories } from '../../data/exports';
+import { importCategories } from '../../data/imports';
+import { siteConfig, buildWhatsAppUrl } from '../../data/site.config';
+import { filterVisible, isVisible, reportHiddenDraft } from '../../utils/visibility';
+
+interface Props {
+  category: Category;
+}
+
+const { category } = Astro.props;
+
+const showDraftNote = Boolean(category.draftNote && isVisible(category.draftNote.status));
+if (category.draftNote && !showDraftNote) {
+  reportHiddenDraft(`${category.title} draftNote`, category.draftNote.text);
+}
+
+const showRegulatoryNote = Boolean(
+  category.regulatoryNote && isVisible(category.regulatoryNote.status),
+);
+if (category.regulatoryNote && !showRegulatoryNote) {
+  reportHiddenDraft(`${category.title} regulatoryNote`, category.regulatoryNote.text);
+}
+
+const isExport = category.division === 'export';
+const divisionLabel = isExport ? 'Exports' : 'Imports';
+const divisionHref = isExport ? '/exports' : '/imports';
+const totalInDivision = String(
+  isExport ? exportCategories.length : importCategories.length,
+).padStart(2, '0');
+
+const visibleItems = filterVisible(
+  category.items,
+  `${category.title} items`,
+  (item) => item.name,
+);
+
+const lineCountPadded = String(visibleItems.length).padStart(2, '0');
+const lineCountNoun = visibleItems.length === 1 ? 'PRODUCT LINE' : 'PRODUCT LINES';
+
+// Preserve group insertion order when items carry group labels (Biomedical, Fire & Safety)
+const groups: Array<{ name: string | null; items: CategoryItem[] }> = [];
+let globalItemIndex = 0;
+const indexedGroups: Array<{
+  name: string | null;
+  items: Array<{ item: CategoryItem; num: string }>;
+}> = [];
+
+for (const item of visibleItems) {
+  const groupName = item.group ?? null;
+  let bucket = groups.find((g) => g.name === groupName);
+  if (!bucket) {
+    bucket = { name: groupName, items: [] };
+    groups.push(bucket);
+  }
+  bucket.items.push(item);
+}
+
+for (const group of groups) {
+  const rowsWithIndex = group.items.map((item) => {
+    globalItemIndex += 1;
+    return { item, num: String(globalItemIndex).padStart(2, '0') };
+  });
+  indexedGroups.push({ name: group.name, items: rowsWithIndex });
+}
+
+const allCategories = [...exportCategories, ...importCategories];
+const relatedCategories = category.relatedSlugs
+  .filter((slug) => slug !== category.slug)
+  .map((slug) => allCategories.find((c) => c.slug === slug))
+  .filter((c): c is Category => Boolean(c))
+  .slice(0, 2);
+
+const whatsappHref = buildWhatsAppUrl(
+  `Hello Malik Nexus Exports, I would like a quote for ${category.title}.`,
+);
+
+const specRows = [
+  { label: 'Division', value: isExport ? 'Export Division (Pakistan)' : 'Import Division (Global Sourcing)' },
+  { label: 'Origin', value: category.specs.origin },
+  { label: 'Varieties / Grades', value: category.specs.gradesOrVarieties },
+  { label: 'HS Code', value: category.specs.hsCode },
+  { label: 'Packing', value: category.specs.packing },
+  { label: 'Shipping', value: category.specs.shipping },
+  { label: 'Minimum Order', value: category.specs.minimumOrder },
+  { label: 'Documentation', value: category.specs.documents },
+];
+
+const isSingleImage = category.gallery.length === 1;
+---
+
+<div class="print-letterhead">
+  <div>
+    <strong>{siteConfig.legalName}</strong> · {siteConfig.address.city}, {siteConfig.address.country}
+  </div>
+  <div class="tabular-nums">
+    {siteConfig.phones[0]} · {siteConfig.email}
+  </div>
+</div>
+
+<!-- 1. Split Editorial Hero (Crisp Gallery White framing, zero stretched banner blur) -->
+<section class="cat-hero surface-canvas">
+  <div class="container">
+    <div class="page-nav-row no-print">
+      <BackLink href={divisionHref} label={`Back to ${divisionLabel}`} />
+      <nav class="cat-hero__breadcrumb type-eyebrow" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true"> / </span>
+        <a href={divisionHref}>{divisionLabel}</a>
+        <span aria-hidden="true"> / </span>
+        <span aria-current="page">{category.title}</span>
+      </nav>
+    </div>
+
+    <div class="grid-12 cat-hero__split">
+      <div class="cat-hero__copy" data-hero-scene>
+        <p class="type-eyebrow tabular-nums cat-hero__eyebrow">
+          {divisionLabel.toUpperCase()} {category.index} / {totalInDivision}
+        </p>
+        <h1 class="type-h1 cat-hero__title" data-reveal="lines">{category.title}</h1>
+        <p class="type-body cat-hero__summary">{category.summary}</p>
+
+        <dl class="cat-hero__meta">
+          <div class="cat-hero__meta-item">
+            <dt class="type-eyebrow">Origin</dt>
+            <dd class="type-small">{category.specs.origin}</dd>
+          </div>
+          <div class="cat-hero__meta-item">
+            <dt class="type-eyebrow">Division</dt>
+            <dd class="type-small">{isExport ? 'Pakistan Export' : 'Global Sourcing'}</dd>
+          </div>
+          <div class="cat-hero__meta-item">
+            <dt class="type-eyebrow">Catalogue</dt>
+            <dd class="type-small tabular-nums">
+              {lineCountPadded} {lineCountNoun.toLowerCase()}
+            </dd>
+          </div>
+        </dl>
+
+        <div class="cat-hero__actions no-print">
+          <Button
+            type="button"
+            label="Add category to inquiry"
+            icon="plus"
+            variant="primary-light"
+            class="js-inquiry-add-btn"
+          />
+          <a href={`/contact?type=${category.division}&product=${category.slug}`} class="link-underline">
+            <span>Request a quote</span>
+            <span class="link-arrow" aria-hidden="true">
+              <Icon name="arrow" size={14} />
+            </span>
+          </a>
+        </div>
+
+        <span
+          class="sr-only"
+          data-category-inquiry-payload
+          data-item-id={`cat-${category.slug}`}
+          data-item-label={category.title}
+          data-category-slug={category.slug}
+          data-division={category.division}
+        />
+      </div>
+
+      <div class="cat-hero__media-col">
+        <button
+          type="button"
+          class="cat-hero__frame"
+          data-reveal="mask"
+          data-lightbox-trigger
+          data-src={category.heroImage.src.src}
+          data-alt={category.heroImage.alt}
+          aria-label={`Inspect ${category.title} photograph in lightbox`}
+        >
+          <Picture
+            src={category.heroImage.src}
+            alt={category.heroImage.alt}
+            widths={[560, 960, 1280]}
+            sizes="(min-width: 1024px) 44vw, 100vw"
+            formats={['avif', 'webp']}
+            fallbackFormat="jpg"
+            loading="eager"
+            fetchpriority="high"
+            class="cat-hero__img photo-grade"
+          />
+          <span class="cat-hero__zoom-badge type-eyebrow no-print" aria-hidden="true">
+            <span>Inspect image</span>
+            <Icon name="arrow-up-right" size={13} />
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Overview Split -->
+<section class="cat-overview surface-stone hairline-top" aria-labelledby="cat-overview-heading">
+  <div class="container">
+    <div class="grid-12 cat-overview__grid">
+      <div class="cat-overview__rail">
+        <p id="cat-overview-heading" class="type-eyebrow cat-overview__eyebrow">01 · OVERVIEW</p>
+        <h2 class="type-h3 cat-overview__heading">Karachi sourcing overview</h2>
+        <div class="cat-overview__quick-links no-print">
+          <a
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="link-underline"
+          >
+            <span>Chat on WhatsApp</span>
+            <span class="link-arrow" aria-hidden="true">
+              <Icon name="arrow-up-right" size={14} />
+            </span>
+          </a>
+          <button type="button" class="cat-overview__print-link link-underline" data-print-spec>
+            <span>Print spec sheet</span>
+            <span class="link-arrow" aria-hidden="true">
+              <Icon name="download" size={14} />
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div class="cat-overview__body">
+        <p class="type-lead cat-overview__intro">{category.intro}</p>
+        {
+          showDraftNote && category.draftNote && (
+            <p class="type-body cat-overview__note">{category.draftNote.text}</p>
+          )
+        }
+        {
+          showRegulatoryNote && category.regulatoryNote && (
+            <p class="type-small cat-overview__note">{category.regulatoryNote.text}</p>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Items & Variants Ledger (Balanced 12-Column Split) -->
+<section class="cat-items surface-canvas hairline-top section-pad" aria-labelledby="cat-items-heading">
+  <div class="container">
+    <div class="grid-12 cat-items__layout">
+      <div class="cat-items__rail">
+        <div class="cat-items__sticky">
+          <p class="type-eyebrow cat-items__eyebrow">
+            02 · {isExport ? 'SUPPLIED PRODUCTS' : 'SOURCED PRODUCTS'}
+          </p>
+          <h2 id="cat-items-heading" class="type-h2 cat-items__title" data-reveal="lines">
+            Available lines &amp; grades
+          </h2>
+          <p class="type-eyebrow tabular-nums cat-items__count">
+            {lineCountPadded} {lineCountNoun}
+          </p>
+          <p class="type-small cat-items__guidance">
+            Add individual lines to your inquiry list or contact our Karachi desk for custom grades
+            and packing.
+          </p>
+          <div class="cat-items__rail-cta no-print">
+            <a
+              href={`/contact?type=${category.division}&product=${category.slug}`}
+              class="link-underline"
+            >
+              <span>Request custom quote</span>
+              <span class="link-arrow" aria-hidden="true">
+                <Icon name="arrow" size={14} />
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="cat-items__groups">
+        {
+          indexedGroups.map((group) => (
+            <div class="cat-group">
+              {group.name && <h3 class="type-h3 cat-group__heading">{group.name}</h3>}
+              <ul class="cat-group__list" data-reveal="stagger">
+                {group.items.map(({ item, num }) => (
+                  <li class="cat-item-row">
+                    <span class="type-eyebrow tabular-nums cat-item-row__num">{num}</span>
+                    <div class="cat-item-row__info">
+                      <span class="type-h3 cat-item-row__name">{item.name}</span>
+                      {item.variants && item.variants.length > 0 && (
+                        <ul class="cat-item-row__variants" aria-label={`${item.name} variants`}>
+                          {item.variants.map((variant) => (
+                            <li class="type-small cat-item-row__pill">{variant}</li>
+                          ))}
+                        </ul>
+                      )}
+                      {item.specNote && (
+                        <span class="type-small cat-item-row__spec">{item.specNote}</span>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      class="cat-item-row__add no-print"
+                      data-inquiry-add
+                      data-item-id={item.id}
+                      data-item-label={`${item.name} (${category.title})`}
+                      data-category-slug={category.slug}
+                      data-division={category.division}
+                    >
+                      <span>Add to inquiry</span>
+                      <Icon name="plus" size={14} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Specifications Table (Balanced 12-Column Split + Direct Trade Desk Card) -->
+<section
+  class="cat-specs surface-stone hairline-top hairline-bottom section-pad"
+  aria-labelledby="cat-specs-heading"
+>
+  <div class="container">
+    <div class="grid-12 cat-specs__layout">
+      <div class="cat-specs__rail">
+        <p class="type-eyebrow cat-specs__eyebrow">03 · SPECIFICATIONS</p>
+        <h2 id="cat-specs-heading" class="type-h2 cat-specs__title">Trade specifications</h2>
+        <p class="type-small cat-specs__note">
+          Confirmed specifications for this category; consignment terms and HS codes are quoted per
+          order from Karachi.
+        </p>
+
+        <button type="button" class="cat-specs__print no-print" data-print-spec>
+          <span>Print spec sheet</span>
+          <Icon name="download" size={15} />
+        </button>
+
+        <div class="cat-desk-card no-print">
+          <p class="type-eyebrow cat-desk-card__eyebrow">DIRECT TRADE DESK</p>
+          <p class="type-small cat-desk-card__city">Karachi, Pakistan</p>
+          <ul class="cat-desk-card__links">
+            <li>
+              <a
+                href={`tel:${siteConfig.phones[0].replace(/\s+/g, '')}`}
+                class="cat-desk-card__link type-small tabular-nums"
+              >
+                <Icon name="phone" size={14} />
+                <span>{siteConfig.phones[0]}</span>
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${siteConfig.email}`} class="cat-desk-card__link type-small">
+                <Icon name="mail" size={14} />
+                <span>{siteConfig.email}</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="cat-desk-card__link type-small"
+              >
+                <Icon name="whatsapp" size={14} />
+                <span>WhatsApp Desk</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cat-specs__table-col">
+        <table class="spec-table">
+          <caption class="sr-only">{category.title} trade specifications</caption>
+          <tbody>
+            {
+              specRows.map((row) => {
+                const isOnRequest = row.value.trim().toLowerCase() === 'on request';
+                return (
+                  <tr>
+                    <th scope="row" class="type-eyebrow spec-table__key">
+                      {row.label}
+                    </th>
+                    <td
+                      class={`type-body spec-table__val ${isOnRequest ? 'spec-table__val--muted' : 'spec-table__val--confirmed'}`}
+                    >
+                      {row.value}
+                    </td>
+                  </tr>
+                );
+              })
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Photographic Gallery (Zero empty whitespace on single-image categories) -->
+<section
+  class="cat-gallery category-gallery surface-canvas section-pad no-print"
+  aria-labelledby="cat-gallery-heading"
+>
+  <div class="container">
+    <div class="cat-gallery__head">
+      <p class="type-eyebrow cat-gallery__eyebrow">04 · PHOTOGRAPHY</p>
+      <h2 id="cat-gallery-heading" class="type-h2 cat-gallery__title">Visual reference</h2>
+    </div>
+
+    {
+      isSingleImage ? (
+        <div class="grid-12 cat-gallery__single" data-lightbox-gallery>
+          <div class="cat-gallery__single-media">
+            <button
+              type="button"
+              class="cat-gallery__tile cat-gallery__tile--wide"
+              data-reveal="mask"
+              data-lightbox-trigger
+              data-src={category.gallery[0].src.src}
+              data-alt={category.gallery[0].alt}
+              aria-label={`Open ${category.title} visual reference in lightbox`}
+            >
+              <Picture
+                src={category.gallery[0].src}
+                alt={category.gallery[0].alt}
+                widths={[560, 960]}
+                sizes="(min-width: 1024px) 46vw, 100vw"
+                formats={['avif', 'webp']}
+                fallbackFormat="jpg"
+                loading="lazy"
+                decoding="async"
+                class="cat-gallery__img photo-grade"
+              />
+              <span class="cat-gallery__zoom-label type-eyebrow" aria-hidden="true">
+                <span>Expand image</span>
+                <Icon name="arrow-up-right" size={13} />
+              </span>
+            </button>
+          </div>
+
+          <aside class="cat-plate-card surface-stone" data-reveal="up">
+            <p class="type-eyebrow cat-plate-card__eyebrow">VISUAL PLATE · 01 / 01</p>
+            <h3 class="type-h3 cat-plate-card__title">{category.title}</h3>
+            <p class="type-body cat-plate-card__alt">{category.gallery[0].alt}</p>
+
+            <dl class="cat-plate-card__facts">
+              <div class="cat-plate-card__fact">
+                <dt class="type-eyebrow">Division</dt>
+                <dd class="type-small">
+                  {isExport ? 'Export Division (Pakistan)' : 'Import Division (Global Sourcing)'}
+                </dd>
+              </div>
+              <div class="cat-plate-card__fact">
+                <dt class="type-eyebrow">Origin</dt>
+                <dd class="type-small">{category.specs.origin}</dd>
+              </div>
+              <div class="cat-plate-card__fact">
+                <dt class="type-eyebrow">Shipping</dt>
+                <dd class="type-small">{category.specs.shipping}</dd>
+              </div>
+            </dl>
+
+            <div class="cat-plate-card__actions">
+              <button
+                type="button"
+                class="cat-plate-card__preview-btn"
+                data-lightbox-trigger
+                data-src={category.gallery[0].src.src}
+                data-alt={category.gallery[0].alt}
+              >
+                <span>Open full-resolution preview</span>
+                <Icon name="arrow-up-right" size={14} />
+              </button>
+
+              <a
+                href={`/contact?type=${category.division}&product=${category.slug}`}
+                class="link-underline"
+              >
+                <span>Request a quote</span>
+                <span class="link-arrow" aria-hidden="true">
+                  <Icon name="arrow" size={14} />
+                </span>
+              </a>
+            </div>
+          </aside>
+        </div>
+      ) : (
+        <div class="cat-gallery__grid" data-lightbox-gallery>
+          {category.gallery.map((asset, idx) => (
+            <button
+              type="button"
+              class="cat-gallery__tile cat-gallery__tile--wide"
+              data-reveal="mask"
+              data-lightbox-trigger
+              data-src={asset.src.src}
+              data-alt={asset.alt}
+              aria-label={`Open ${category.title} image ${idx + 1} in lightbox`}
+            >
+              <Picture
+                src={asset.src}
+                alt={asset.alt}
+                widths={[560, 960]}
+                sizes="(min-width: 768px) 48vw, 100vw"
+                formats={['avif', 'webp']}
+                fallbackFormat="jpg"
+                loading="lazy"
+                decoding="async"
+                class="cat-gallery__img photo-grade"
+              />
+              <span class="cat-gallery__zoom-label type-eyebrow" aria-hidden="true">
+                <span>Expand image</span>
+                <Icon name="arrow-up-right" size={13} />
+              </span>
+            </button>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<!-- 6. Related Categories -->
+{
+  relatedCategories.length > 0 && (
+    <section
+      class="cat-related related-categories surface-stone hairline-top section-pad no-print"
+      aria-labelledby="cat-related-heading"
+    >
+      <div class="container">
+        <div class="cat-related__head">
+          <p class="type-eyebrow cat-related__eyebrow">05 · RELATED CATEGORIES</p>
+          <h2 id="cat-related-heading" class="type-h2 cat-related__title">Continue browsing</h2>
+        </div>
+
+        <div class="cat-related__grid">
+          {relatedCategories.map((rel) => (
+            <CategoryTile category={rel} colClass="rel-col" />
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<!-- Sticky Mobile Action Bar (< 768px) -->
+<div class="sticky-mobile-bar no-print" role="region" aria-label="Quick inquiry actions">
+  <a
+    href={`/contact?type=${category.division}&product=${category.slug}`}
+    class="sticky-mobile-bar__primary"
+  >
+    Request a quote
+  </a>
+  <a
+    href={whatsappHref}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="sticky-mobile-bar__secondary"
+  >
+    <Icon name="whatsapp" size={16} />
+    <span>WhatsApp</span>
+  </a>
+</div>
+
+<Lightbox />
+
+<script>
+  function initCategoryDetailActions(): void {
+    document.querySelectorAll<HTMLButtonElement>('[data-print-spec]').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => window.print());
+    });
+
+    // Wire the primary overview button with category payload attributes for Phase 6
+    const overviewBtn = document.querySelector<HTMLButtonElement>('.js-inquiry-add-btn');
+    const payloadEl = document.querySelector<HTMLElement>('[data-category-inquiry-payload]');
+    if (overviewBtn && payloadEl) {
+      overviewBtn.dataset.inquiryAdd = 'true';
+      overviewBtn.dataset.itemId = payloadEl.dataset.itemId ?? '';
+      overviewBtn.dataset.itemLabel = payloadEl.dataset.itemLabel ?? '';
+      overviewBtn.dataset.categorySlug = payloadEl.dataset.categorySlug ?? '';
+      overviewBtn.dataset.division = payloadEl.dataset.division ?? '';
+    }
+  }
+
+  document.addEventListener('astro:page-load', initCategoryDetailActions);
+</script>
+
+<style>
+  /* 1. Split Editorial Hero */
+  .cat-hero {
+    padding-top: clamp(32px, 4.5vw, 56px);
+    padding-bottom: clamp(44px, 6vw, 72px);
+  }
+
+  .cat-hero__breadcrumb {
+    color: var(--color-muted);
+  }
+
+  .cat-hero__breadcrumb a:hover,
+  .cat-hero__breadcrumb a:focus-visible {
+    color: var(--color-forest);
+  }
+
+  .cat-hero__split {
+    align-items: center;
+    row-gap: 32px;
+  }
+
+  .cat-hero__copy,
+  .cat-hero__media-col {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 1024px) {
+    .cat-hero__copy {
+      grid-column: 1 / span 6;
+      padding-right: 16px;
+    }
+
+    .cat-hero__media-col {
+      grid-column: 7 / -1;
+    }
+  }
+
+  .cat-hero__eyebrow {
+    color: var(--color-gold-text);
+    margin-bottom: 12px;
+  }
+
+  .cat-hero__title {
+    color: var(--color-forest);
+  }
+
+  .cat-hero__summary {
+    color: var(--color-muted);
+    margin-top: 16px;
+    max-width: 52ch;
+  }
+
+  .cat-hero__meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 14px 20px;
+    padding-block: 18px;
+    margin-top: 24px;
+    border-top: 1px solid var(--color-line);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .cat-hero__meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .cat-hero__meta-item dt {
+    color: var(--color-muted);
+  }
+
+  .cat-hero__meta-item dd {
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+
+  .cat-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+    margin-top: 26px;
+  }
+
+  .cat-hero__frame {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background-color: var(--color-stone);
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+
+  @media (min-width: 1024px) {
+    .cat-hero__frame {
+      aspect-ratio: 5 / 4;
+      max-height: 520px;
+    }
+  }
+
+  .cat-hero__frame :global(picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform: scale(1);
+    transition: transform 760ms var(--ease-out-editorial);
+  }
+
+  .cat-hero__frame :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cat-hero__frame:hover :global(picture),
+  .cat-hero__frame:focus-visible :global(picture) {
+    transform: scale(1.035);
+  }
+
+  .cat-hero__zoom-badge {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    background-color: rgba(10, 42, 30, 0.78);
+    color: var(--color-canvas);
+    opacity: 0.9;
+    transition:
+      background-color 260ms var(--ease-out-editorial),
+      opacity 260ms var(--ease-out-editorial);
+  }
+
+  .cat-hero__frame:hover .cat-hero__zoom-badge,
+  .cat-hero__frame:focus-visible .cat-hero__zoom-badge {
+    background-color: var(--color-forest-deep);
+    opacity: 1;
+  }
+
+  /* 2. Overview */
+  .cat-overview {
+    padding-block: clamp(44px, 5.5vw, 72px);
+  }
+
+  .cat-overview__grid {
+    row-gap: 28px;
+    align-items: start;
+  }
+
+  .cat-overview__rail,
+  .cat-overview__body {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 1024px) {
+    .cat-overview__rail {
+      grid-column: 1 / span 4;
+    }
+
+    .cat-overview__body {
+      grid-column: 6 / -1;
+    }
+  }
+
+  .cat-overview__eyebrow {
+    color: var(--color-gold-text);
+    margin-bottom: 10px;
+  }
+
+  .cat-overview__heading {
+    color: var(--color-forest);
+    margin-bottom: 18px;
+  }
+
+  .cat-overview__quick-links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .cat-overview__print-link {
+    background: transparent;
+    border: 0;
+    padding: 0 0 3px 0;
+  }
+
+  .cat-overview__intro {
+    color: var(--color-ink);
+  }
+
+  .cat-overview__note {
+    color: var(--color-muted);
+    margin-top: 18px;
+  }
+
+  /* 3. Items & Variants Ledger (12-col split) */
+  .cat-items__layout {
+    row-gap: 32px;
+    align-items: start;
+  }
+
+  .cat-items__rail,
+  .cat-items__groups {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 1024px) {
+    .cat-items__rail {
+      grid-column: 1 / span 4;
+    }
+
+    .cat-items__sticky {
+      position: sticky;
+      top: 112px;
+    }
+
+    .cat-items__groups {
+      grid-column: 5 / -1;
+    }
+  }
+
+  .cat-items__eyebrow {
+    color: var(--color-gold-text);
+    margin-bottom: 12px;
+  }
+
+  .cat-items__title {
+    color: var(--color-forest);
+    margin-bottom: 14px;
+  }
+
+  .cat-items__count {
+    display: inline-block;
+    padding: 5px 10px;
+    background-color: var(--color-stone);
+    color: var(--color-forest);
+    margin-bottom: 14px;
+  }
+
+  .cat-items__guidance {
+    color: var(--color-muted);
+    max-width: 34ch;
+    margin-bottom: 18px;
+  }
+
+  .cat-items__groups {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(32px, 4vw, 48px);
+  }
+
+  .cat-group__heading {
+    color: var(--color-forest);
+    margin-bottom: 16px;
+  }
+
+  .cat-group__list {
+    border-top: 1px solid var(--color-line);
+  }
+
+  .cat-item-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 12px 18px;
+    padding: 20px 14px;
+    border-bottom: 1px solid var(--color-line);
+    transition: background-color 320ms var(--ease-out-editorial);
+  }
+
+  @media (min-width: 640px) {
+    .cat-item-row {
+      grid-template-columns: 36px 1fr auto;
+    }
+  }
+
+  .cat-item-row::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: var(--color-gold);
+    transform: scaleY(0);
+    transform-origin: top center;
+    transition: transform 360ms var(--ease-out-editorial);
+  }
+
+  .cat-item-row:hover {
+    background-color: var(--color-stone);
+  }
+
+  .cat-item-row:hover::before {
+    transform: scaleY(1);
+  }
+
+  .cat-item-row__num {
+    color: var(--color-gold-text);
+    align-self: start;
+    padding-top: 6px;
+  }
+
+  .cat-item-row__info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: transform 360ms var(--ease-out-editorial);
+  }
+
+  .cat-item-row:hover .cat-item-row__info {
+    transform: translateX(4px);
+  }
+
+  .cat-item-row__name {
+    color: var(--color-ink);
+  }
+
+  .cat-item-row__variants {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .cat-item-row__pill {
+    padding: 3px 9px;
+    background-color: var(--color-stone);
+    color: var(--color-ink);
+    font-size: 0.8125rem;
+    transition: background-color 260ms var(--ease-out-editorial);
+  }
+
+  .cat-item-row:hover .cat-item-row__pill {
+    background-color: var(--color-surface);
+  }
+
+  .cat-item-row__spec {
+    color: var(--color-muted);
+  }
+
+  .cat-item-row__add {
+    grid-column: 1 / -1;
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--color-line-strong);
+    background: transparent;
+    color: var(--color-forest);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition:
+      background-color var(--dur-micro) var(--ease-out-editorial),
+      border-color var(--dur-micro) var(--ease-out-editorial),
+      color var(--dur-micro) var(--ease-out-editorial);
+  }
+
+  @media (min-width: 640px) {
+    .cat-item-row__add {
+      grid-column: auto;
+      justify-self: end;
+    }
+  }
+
+  .cat-item-row__add:hover,
+  .cat-item-row__add:focus-visible {
+    background-color: var(--color-forest);
+    border-color: var(--color-forest);
+    color: var(--color-canvas);
+  }
+
+  /* 4. Specifications (12-col split + Direct Trade Desk Card) */
+  .cat-specs__layout {
+    row-gap: 32px;
+    align-items: start;
+  }
+
+  .cat-specs__rail,
+  .cat-specs__table-col {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 1024px) {
+    .cat-specs__rail {
+      grid-column: 1 / span 4;
+    }
+
+    .cat-specs__table-col {
+      grid-column: 6 / -1;
+    }
+  }
+
+  .cat-specs__eyebrow {
+    color: var(--color-gold-text);
+    margin-bottom: 12px;
+  }
+
+  .cat-specs__title {
+    color: var(--color-forest);
+    margin-bottom: 12px;
+  }
+
+  .cat-specs__note {
+    color: var(--color-muted);
+    margin-bottom: 20px;
+    max-width: 36ch;
+  }
+
+  .cat-specs__print {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--color-forest);
+    background: transparent;
+    color: var(--color-forest);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition:
+      background-color var(--dur-micro) var(--ease-out-editorial),
+      color var(--dur-micro) var(--ease-out-editorial);
+  }
+
+  .cat-specs__print:hover,
+  .cat-specs__print:focus-visible {
+    background-color: var(--color-forest);
+    color: var(--color-canvas);
+  }
+
+  .cat-desk-card {
+    margin-top: 28px;
+    padding: 20px;
+    background-color: var(--color-surface);
+    border-top: 2px solid var(--color-gold);
+  }
+
+  .cat-desk-card__eyebrow {
+    color: var(--color-gold-text);
+    margin-bottom: 4px;
+  }
+
+  .cat-desk-card__city {
+    color: var(--color-muted);
+    margin-bottom: 14px;
+  }
+
+  .cat-desk-card__links {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cat-desk-card__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-forest);
+    transition: color 220ms var(--ease-out-editorial);
+  }
+
+  .cat-desk-card__link:hover,
+  .cat-desk-card__link:focus-visible {
+    color: var(--color-gold-text);
+  }
+
+  .spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .spec-table th,
+  .spec-table td {
+    text-align: left;
+    padding: 18px 16px 18px 0;
+    border-bottom: 1px solid var(--color-line);
+    vertical-align: top;
+  }
+
+  .spec-table__key {
+    width: 36%;
+    color: var(--color-muted);
+    padding-top: 22px;
+  }
+
+  .spec-table__val--confirmed {
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+
+  .spec-table__val--muted {
+    color: var(--color-muted);
+    font-style: italic;
+  }
+
+  /* 5. Visual Reference */
+  .cat-gallery__head,
+  .cat-related__head {
+    margin-bottom: clamp(28px, 4vw, 44px);
+  }
+
+  .cat-gallery__eyebrow,
+  .cat-related__eyebrow {
+    color: var(--color-gold-text);
+    margin-bottom: 12px;
+  }
+
+  .cat-gallery__title,
+  .cat-related__title {
+    color: var(--color-forest);
+  }
+
+  .cat-gallery__single {
+    row-gap: 24px;
+    align-items: stretch;
+  }
+
+  .cat-gallery__single-media,
+  .cat-plate-card {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 1024px) {
+    .cat-gallery__single-media {
+      grid-column: 1 / span 6;
+    }
+
+    .cat-plate-card {
+      grid-column: 7 / -1;
+    }
+  }
+
+  .cat-gallery__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  @media (min-width: 768px) {
+    .cat-gallery__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .cat-gallery__tile {
+    position: relative;
+    display: block;
+    padding: 0;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border: 0;
+    overflow: hidden;
+    background-color: var(--color-stone);
+    cursor: zoom-in;
+  }
+
+  .cat-gallery__tile--wide {
+    max-width: none;
+  }
+
+  .cat-gallery__tile :global(picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform: scale(1);
+    transition: transform 760ms var(--ease-out-editorial);
+  }
+
+  .cat-gallery__tile :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cat-gallery__tile:hover :global(picture),
+  .cat-gallery__tile:focus-visible :global(picture) {
+    transform: scale(1.045);
+  }
+
+  .cat-gallery__zoom-label {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    background-color: rgba(10, 42, 30, 0.78);
+    color: var(--color-canvas);
+    transition: background-color 260ms var(--ease-out-editorial);
+  }
+
+  .cat-gallery__tile:hover .cat-gallery__zoom-label,
+  .cat-gallery__tile:focus-visible .cat-gallery__zoom-label {
+    background-color: var(--color-forest-deep);
+  }
+
+  .cat-plate-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(24px, 3.5vw, 40px);
+    border-top: 2px solid var(--color-gold);
+  }
+
+  .cat-plate-card__eyebrow {
+    color: var(--color-gold-text);
+    margin-bottom: 10px;
+  }
+
+  .cat-plate-card__title {
+    color: var(--color-forest);
+    margin-bottom: 12px;
+  }
+
+  .cat-plate-card__alt {
+    color: var(--color-muted);
+    margin-bottom: 24px;
+  }
+
+  .cat-plate-card__facts {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding-block: 18px;
+    margin-bottom: 24px;
+    border-top: 1px solid var(--color-line);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  @media (min-width: 640px) {
+    .cat-plate-card__facts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .cat-plate-card__fact {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .cat-plate-card__fact dt {
+    color: var(--color-muted);
+  }
+
+  .cat-plate-card__fact dd {
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+
+  .cat-plate-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 24px;
+  }
+
+  .cat-plate-card__preview-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--color-forest);
+    background: transparent;
+    color: var(--color-forest);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition:
+      background-color var(--dur-micro) var(--ease-out-editorial),
+      color var(--dur-micro) var(--ease-out-editorial);
+  }
+
+  .cat-plate-card__preview-btn:hover,
+  .cat-plate-card__preview-btn:focus-visible {
+    background-color: var(--color-forest);
+    color: var(--color-canvas);
+  }
+
+  /* Related */
+  .cat-related__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  @media (min-width: 768px) {
+    .cat-related__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cat-related__grid :global(.category-tile) {
+      grid-column: auto;
+    }
+  }
+
+  @media (max-width: 479px) {
+    .cat-hero__actions :global(.mnx-btn),
+    .cat-plate-card__preview-btn {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+
+  @media (max-width: 767px) {
+    :global(.site-footer) {
+      padding-bottom: 96px;
+    }
+  }
+
+  /* Sticky Mobile Bar */
+  .sticky-mobile-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 95;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    padding: 8px var(--gutter-outer) calc(8px + env(safe-area-inset-bottom));
+    background-color: var(--color-surface);
+    border-top: 1px solid var(--color-line);
+  }
+
+  @media (min-width: 768px) {
+    .sticky-mobile-bar {
+      display: none;
+    }
+  }
+
+  .sticky-mobile-bar__primary,
+  .sticky-mobile-bar__secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .sticky-mobile-bar__primary {
+    background-color: var(--color-forest);
+    color: var(--color-canvas);
+  }
+
+  .sticky-mobile-bar__secondary {
+    border: 1px solid var(--color-forest);
+    color: var(--color-forest);
+  }
+</style>

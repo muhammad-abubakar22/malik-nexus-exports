@@ -1,0 +1,104 @@
+---
+import Icon from './Icon.astro';
+---
+
+<div
+  id="inquiry-toast"
+  class="inquiry-toast no-print"
+  role="status"
+  aria-live="polite"
+  data-visible="false"
+  hidden
+  transition:persist="site-inquiry-toast"
+>
+  <p class="type-small inquiry-toast__text" data-inquiry-toast-text>Added item</p>
+  <button type="button" class="inquiry-toast__view" data-inquiry-toast-view>
+    <span>View list</span>
+    <Icon name="arrow" size={14} />
+  </button>
+  <button
+    type="button"
+    class="inquiry-toast__close"
+    data-inquiry-toast-close
+    aria-label="Dismiss notification"
+  >
+    <Icon name="close" size={14} />
+  </button>
+</div>
+
+<style>
+  .inquiry-toast {
+    position: fixed;
+    right: 20px;
+    bottom: 72px;
+    z-index: 165;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    max-width: calc(100vw - 40px);
+    padding: 12px 14px 12px 18px;
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    border: 1px solid var(--color-forest);
+    transform: translateY(16px);
+    opacity: 0;
+    transition:
+      transform 280ms var(--ease-out-editorial),
+      opacity 280ms var(--ease-out-editorial);
+  }
+
+  @media (min-width: 768px) {
+    .inquiry-toast {
+      bottom: 24px;
+      right: 28px;
+    }
+  }
+
+  .inquiry-toast[hidden] {
+    display: none;
+  }
+
+  .inquiry-toast[data-visible='true'] {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .inquiry-toast__text {
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+
+  .inquiry-toast__view {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 10px;
+    border: 0;
+    background: transparent;
+    color: var(--color-forest);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .inquiry-toast__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    background: transparent;
+    color: var(--color-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .inquiry-toast {
+      transform: none;
+      transition-duration: 180ms;
+    }
+  }
+</style>

@@ -1,0 +1,248 @@
+---
+import SplitRoll from './SplitRoll.astro';
+import Icon from './Icon.astro';
+import type { IconName } from '../../types/content';
+
+interface Props {
+  href?: string;
+  label?: string;
+  type?: 'button' | 'submit' | 'reset';
+  variant?: 'primary-light' | 'secondary-light' | 'primary-dark' | 'secondary-dark';
+  size?: 'default' | 'compact';
+  icon?: IconName;
+  showArrow?: boolean;
+  fullWidth?: boolean;
+  target?: string;
+  rel?: string;
+  download?: boolean | string;
+  disabled?: boolean;
+  class?: string;
+  id?: string;
+}
+
+const {
+  href,
+  label,
+  type = 'button',
+  variant = 'primary-light',
+  size = 'default',
+  icon,
+  showArrow = true,
+  fullWidth = false,
+  target,
+  rel,
+  download,
+  disabled = false,
+  class: className = '',
+  id,
+} = Astro.props;
+
+const classes = [
+  'mnx-btn',
+  `mnx-btn--${variant}`,
+  size === 'compact' ? 'mnx-btn--compact' : '',
+  fullWidth ? 'mnx-btn--full' : '',
+  'split-roll-trigger',
+  className,
+]
+  .filter(Boolean)
+  .join(' ');
+---
+
+{
+  href ? (
+    <a id={id} href={href} class={classes} target={target} rel={rel} download={download}>
+      <span class="mnx-btn__label">
+        {label ? <SplitRoll label={label} /> : <slot />}
+      </span>
+      {icon ? (
+        <span class="mnx-btn__icon">
+          <Icon name={icon} size={15} />
+        </span>
+      ) : (
+        showArrow && (
+          <span class="mnx-btn__arrow-box" aria-hidden="true">
+            <span class="mnx-btn__arrow mnx-btn__arrow--primary">
+              <Icon name="arrow" size={15} />
+            </span>
+            <span class="mnx-btn__arrow mnx-btn__arrow--clone">
+              <Icon name="arrow" size={15} />
+            </span>
+          </span>
+        )
+      )}
+    </a>
+  ) : (
+    <button id={id} type={type} class={classes} disabled={disabled}>
+      <span class="mnx-btn__label">
+        {label ? <SplitRoll label={label} /> : <slot />}
+      </span>
+      {icon ? (
+        <span class="mnx-btn__icon">
+          <Icon name={icon} size={15} />
+        </span>
+      ) : (
+        showArrow && (
+          <span class="mnx-btn__arrow-box" aria-hidden="true">
+            <span class="mnx-btn__arrow mnx-btn__arrow--primary">
+              <Icon name="arrow" size={15} />
+            </span>
+            <span class="mnx-btn__arrow mnx-btn__arrow--clone">
+              <Icon name="arrow" size={15} />
+            </span>
+          </span>
+        )
+      )}
+    </button>
+  )
+}
+
+<style>
+  .mnx-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 0 24px;
+    border-radius: var(--radius-none);
+    border: 1px solid transparent;
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition:
+      background-color var(--dur-micro) var(--ease-out-editorial),
+      color var(--dur-micro) var(--ease-out-editorial),
+      border-color var(--dur-micro) var(--ease-out-editorial),
+      transform var(--dur-micro) var(--ease-out-editorial);
+  }
+
+  @media (min-width: 768px) {
+    .mnx-btn {
+      min-height: 50px;
+      padding: 0 28px;
+    }
+  }
+
+  .mnx-btn--compact {
+    min-height: 44px;
+    padding: 0 18px;
+  }
+
+  .mnx-btn--full {
+    width: 100%;
+  }
+
+  .mnx-btn:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  .mnx-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .mnx-btn--primary-light {
+    background-color: var(--color-forest);
+    border-color: var(--color-forest);
+    color: var(--color-canvas);
+  }
+
+  .mnx-btn--primary-light:hover:not(:disabled),
+  .mnx-btn--primary-light:focus-visible:not(:disabled) {
+    background-color: var(--color-forest-deep);
+    border-color: var(--color-forest-deep);
+  }
+
+  .mnx-btn--secondary-light {
+    background-color: transparent;
+    border-color: var(--color-forest);
+    color: var(--color-forest);
+  }
+
+  .mnx-btn--secondary-light:hover:not(:disabled),
+  .mnx-btn--secondary-light:focus-visible:not(:disabled) {
+    background-color: var(--color-forest);
+    color: var(--color-canvas);
+  }
+
+  .mnx-btn--primary-dark {
+    background-color: var(--color-gold-light);
+    border-color: var(--color-gold-light);
+    color: var(--color-forest-deep);
+  }
+
+  .mnx-btn--primary-dark:hover:not(:disabled),
+  .mnx-btn--primary-dark:focus-visible:not(:disabled) {
+    background-color: var(--color-canvas);
+    border-color: var(--color-canvas);
+    color: var(--color-forest-deep);
+  }
+
+  .mnx-btn--secondary-dark {
+    background-color: transparent;
+    border-color: rgba(252, 252, 250, 0.45);
+    color: var(--color-canvas);
+  }
+
+  .mnx-btn--secondary-dark:hover:not(:disabled),
+  .mnx-btn--secondary-dark:focus-visible:not(:disabled) {
+    background-color: var(--color-canvas);
+    border-color: var(--color-canvas);
+    color: var(--color-forest-deep);
+  }
+
+  .mnx-btn__label {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .mnx-btn__arrow-box {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    overflow: hidden;
+  }
+
+  .mnx-btn__arrow,
+  .mnx-btn__icon {
+    display: inline-flex;
+    transition: transform 340ms var(--ease-out-editorial);
+  }
+
+  .mnx-btn__arrow--clone {
+    position: absolute;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+    transform: translateX(-125%);
+  }
+
+  .mnx-btn:hover .mnx-btn__arrow--primary,
+  .mnx-btn:focus-visible .mnx-btn__arrow--primary {
+    transform: translateX(125%);
+  }
+
+  .mnx-btn:hover .mnx-btn__arrow--clone,
+  .mnx-btn:focus-visible .mnx-btn__arrow--clone {
+    transform: translateX(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mnx-btn__arrow--primary,
+    .mnx-btn__arrow--clone {
+      transform: none !important;
+    }
+
+    .mnx-btn__arrow--clone {
+      display: none;
+    }
+  }
+</style>

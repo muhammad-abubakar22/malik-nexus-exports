@@ -1,0 +1,95 @@
+---
+import { SHOW_DRAFTS } from '../../utils/visibility';
+import Icon from '../ui/Icon.astro';
+---
+
+{
+  SHOW_DRAFTS && (
+    <div
+      id="staging-banner"
+      class="staging-banner no-print"
+      role="region"
+      aria-label="Staging preview notice"
+      transition:persist="staging-banner"
+    >
+      <div class="container staging-banner__inner">
+        <p class="staging-banner__text">
+          <span class="staging-banner__dot" aria-hidden="true" />
+          Staging preview · Draft PDF claims shown pending owner sign-off
+        </p>
+        <button
+          id="staging-banner-dismiss"
+          type="button"
+          class="staging-banner__close"
+          aria-label="Dismiss staging notice"
+        >
+          <Icon name="close" size={14} />
+        </button>
+      </div>
+    </div>
+  )
+}
+
+<style>
+  .staging-banner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 120;
+    height: 36px;
+    background-color: var(--color-stone);
+    border-bottom: 1px solid var(--color-line);
+    color: var(--color-ink);
+  }
+
+  .staging-banner[hidden] {
+    display: none;
+  }
+
+  .staging-banner__inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .staging-banner__text {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--color-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .staging-banner__dot {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    background-color: var(--color-gold);
+  }
+
+  .staging-banner__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin-right: -10px;
+    border: 0;
+    background: transparent;
+    color: var(--color-muted);
+    transition: color var(--dur-micro) var(--ease-out-editorial);
+  }
+
+  .staging-banner__close:hover,
+  .staging-banner__close:focus-visible {
+    color: var(--color-ink);
+  }
+</style>

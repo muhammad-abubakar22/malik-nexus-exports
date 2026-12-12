@@ -1,0 +1,564 @@
+---
+import { Picture } from 'astro:assets';
+import Icon from '../ui/Icon.astro';
+import { exportCategories } from '../../data/exports';
+
+const totalLabel = String(exportCategories.length).padStart(2, '0');
+---
+
+<section
+  class="export-showcase surface-canvas"
+  data-export-showcase
+  aria-labelledby="export-showcase-heading"
+>
+  <div class="export-showcase__pin-frame" data-showcase-pin>
+    <div class="container">
+      <div class="export-showcase__topbar">
+        <div class="export-showcase__top-titles">
+          <p class="type-eyebrow export-showcase__eyebrow">02 · EXPORT DIVISION</p>
+          <h2 id="export-showcase-heading" class="sr-only">Pakistani Export Categories</h2>
+        </div>
+        <p class="type-eyebrow tabular-nums export-showcase__counter" data-showcase-counter>
+          01 / {totalLabel}
+        </p>
+      </div>
+
+      <div class="export-showcase__track" aria-hidden="true">
+        <span class="export-showcase__track-fill" data-showcase-progress></span>
+      </div>
+
+      <!-- Desktop Interactive Split Stage -->
+      <div class="export-showcase__desktop grid-12">
+        <div class="export-showcase__ledger">
+          <ol class="export-showcase__list">
+            {
+              exportCategories.map((cat, index) => (
+                <li
+                  class={`export-showcase__row ${index === 0 ? 'is-active' : ''}`}
+                  data-showcase-row
+                  data-index={index}
+                  data-slug={cat.slug}
+                  data-title={cat.title}
+                >
+                  <span class="export-showcase__row-accent" aria-hidden="true"></span>
+                  <a
+                    href={`/exports/${cat.slug}`}
+                    class="export-showcase__row-link"
+                    data-showcase-trigger
+                    data-index={index}
+                  >
+                    <span class="type-eyebrow tabular-nums export-showcase__row-num">
+                      {cat.index}
+                    </span>
+                    <span class="export-showcase__row-main">
+                      <span class="type-h3 export-showcase__row-title">{cat.title}</span>
+                      <span class="export-showcase__row-summary-wrap">
+                        <span class="type-small export-showcase__row-summary">{cat.summary}</span>
+                      </span>
+                    </span>
+                    <span class="export-showcase__row-arrow" aria-hidden="true">
+                      <Icon name="arrow" size={16} />
+                    </span>
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+
+        <div class="export-showcase__stage-col">
+          <div class="export-showcase__stage-wrap">
+            <a
+              href={`/exports/${exportCategories[0].slug}`}
+              class="export-showcase__stage"
+              data-showcase-stage
+              data-showcase-stage-link
+              aria-label={`View ${exportCategories[0].title} details`}
+            >
+              {
+                exportCategories.map((cat, index) => (
+                  <div
+                    class={`export-showcase__frame ${index === 0 ? 'is-active' : ''}`}
+                    data-showcase-frame
+                    data-index={index}
+                    data-slug={cat.slug}
+                  >
+                    <Picture
+                      src={cat.heroImage.src}
+                      alt={cat.heroImage.alt}
+                      widths={[480, 760]}
+                      sizes="(min-width: 1024px) 38vw, 100vw"
+                      formats={['avif', 'webp']}
+                      fallbackFormat="jpg"
+                      loading={index === 0 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      class="export-showcase__img photo-grade"
+                    />
+                  </div>
+                ))
+              }
+              <div class="export-showcase__stage-scrim" aria-hidden="true"></div>
+              <div class="export-showcase__stage-meta" aria-hidden="true">
+                <span class="type-eyebrow tabular-nums export-showcase__stage-badge" data-showcase-stage-index>
+                  01
+                </span>
+                <span class="export-showcase__stage-pill">
+                  <span data-showcase-stage-title>{exportCategories[0].title}</span>
+                  <Icon name="arrow-up-right" size={14} />
+                </span>
+              </div>
+            </a>
+
+            <div class="export-showcase__caption">
+              <a
+                href={`/exports/${exportCategories[0].slug}`}
+                class="link-underline"
+                data-showcase-caption-link
+              >
+                <span data-showcase-caption-text>
+                  View {exportCategories[0].title} details
+                </span>
+                <span class="link-arrow" aria-hidden="true">
+                  <Icon name="arrow" size={14} />
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile / Tablet Vertical Stack -->
+      <div class="export-showcase__mobile" data-reveal="stagger">
+        {
+          exportCategories.map((cat) => (
+            <article class="export-card" data-mobile-export-card data-slug={cat.slug}>
+              <a href={`/exports/${cat.slug}`} class="export-card__link">
+                <div class="export-card__media">
+                  <Picture
+                    src={cat.heroImage.src}
+                    alt={cat.heroImage.alt}
+                    widths={[480, 720]}
+                    sizes="100vw"
+                    formats={['avif', 'webp']}
+                    fallbackFormat="jpg"
+                    loading="lazy"
+                    decoding="async"
+                    class="export-card__img photo-grade"
+                  />
+                </div>
+                <div class="export-card__body">
+                  <div class="export-card__top">
+                    <span class="type-eyebrow tabular-nums export-card__num">{cat.index}</span>
+                    <Icon name="arrow-up-right" size={16} />
+                  </div>
+                  <h3 class="type-h3 export-card__title">{cat.title}</h3>
+                  <p class="type-small export-card__summary">{cat.summary}</p>
+                </div>
+              </a>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .export-showcase {
+    position: relative;
+  }
+
+  .export-showcase__pin-frame {
+    padding-block: var(--section-pad);
+  }
+
+  @media (min-width: 1024px) {
+    .export-showcase__pin-frame {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-block: clamp(56px, 7svh, 88px);
+    }
+  }
+
+  .export-showcase__topbar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
+  }
+
+  .export-showcase__eyebrow {
+    color: var(--color-gold-text);
+  }
+
+  .export-showcase__counter {
+    color: var(--color-forest);
+  }
+
+  .export-showcase__track {
+    position: relative;
+    width: 100%;
+    height: 1px;
+    background-color: var(--color-line);
+    margin-bottom: clamp(24px, 3svh, 40px);
+  }
+
+  .export-showcase__track-fill {
+    position: absolute;
+    left: 0;
+    top: -0.5px;
+    width: 100%;
+    height: 2px;
+    background-color: var(--color-gold);
+    transform: scaleX(0.1111);
+    transform-origin: left center;
+    will-change: transform;
+  }
+
+  .export-showcase__desktop {
+    display: none;
+  }
+
+  .export-showcase__mobile {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  @media (min-width: 768px) {
+    .export-showcase__mobile {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .export-showcase__mobile {
+      display: none;
+    }
+
+    .export-showcase__desktop {
+      display: grid;
+      align-items: center;
+    }
+
+    .export-showcase__ledger {
+      grid-column: 1 / span 6;
+    }
+
+    .export-showcase__stage-col {
+      grid-column: 8 / -1;
+    }
+  }
+
+  .export-showcase__list {
+    border-top: 1px solid var(--color-line);
+    max-width: 520px;
+  }
+
+  .export-showcase__row {
+    position: relative;
+    border-bottom: 1px solid var(--color-line);
+    opacity: 0.4;
+    transition: opacity 480ms var(--ease-out-editorial);
+  }
+
+  .export-showcase__row:hover {
+    opacity: 0.78;
+  }
+
+  .export-showcase__row.is-active {
+    opacity: 1;
+  }
+
+  /* Pure-GPU burnished-gold left rule (zero layout shift) */
+  .export-showcase__row-accent {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: var(--color-gold);
+    transform: scaleY(0);
+    transform-origin: top center;
+    transition: transform 520ms var(--ease-out-editorial);
+  }
+
+  .export-showcase__row.is-active .export-showcase__row-accent {
+    transform: scaleY(1);
+  }
+
+  .export-showcase__row-link {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    padding-block: 14px;
+    color: var(--color-forest);
+    transform: translateX(0);
+    transition: transform 480ms var(--ease-out-editorial);
+  }
+
+  .export-showcase__row.is-active .export-showcase__row-link {
+    transform: translateX(16px);
+  }
+
+  .export-showcase__row-num {
+    color: var(--color-gold-text);
+    padding-top: 5px;
+    flex-shrink: 0;
+  }
+
+  .export-showcase__row-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding-right: 16px;
+  }
+
+  .export-showcase__row-title {
+    color: var(--color-forest);
+  }
+
+  /* Liquid-smooth GPU/Grid accordion instead of jarring display:none snap */
+  .export-showcase__row-summary-wrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 320ms var(--ease-out-editorial),
+      opacity 280ms var(--ease-out-editorial);
+  }
+
+  .export-showcase__row.is-active .export-showcase__row-summary-wrap {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .export-showcase__row-summary {
+    overflow: hidden;
+    color: var(--color-muted);
+    padding-top: 0;
+    padding-bottom: 2px;
+    transition: padding-top 320ms var(--ease-out-editorial);
+  }
+
+  .export-showcase__row.is-active .export-showcase__row-summary {
+    padding-top: 6px;
+  }
+
+  .export-showcase__row-arrow {
+    display: inline-flex;
+    padding-top: 5px;
+    padding-right: 16px;
+    opacity: 0;
+    transform: translateX(-10px);
+    transition:
+      opacity 360ms var(--ease-out-editorial),
+      transform 420ms var(--ease-out-editorial);
+  }
+
+  .export-showcase__row.is-active .export-showcase__row-arrow {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .export-showcase__stage-wrap {
+    width: 100%;
+    max-width: min(100%, 50svh);
+    margin-inline: auto;
+  }
+
+  .export-showcase__stage {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 5;
+    width: 100%;
+    overflow: hidden;
+    background-color: var(--color-stone);
+  }
+
+  /* Silky opacity cross-dissolve stage: GSAP orchestrates smooth fade & gentle depth scale */
+  .export-showcase__frame {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: 0;
+    pointer-events: none;
+    will-change: opacity;
+  }
+
+  .export-showcase__frame.is-previous {
+    z-index: 2;
+    opacity: 1;
+  }
+
+  .export-showcase__frame.is-active {
+    z-index: 3;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .export-showcase__frame :global(picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform: scale(1);
+    transition: transform 760ms var(--ease-out-editorial);
+  }
+
+  .export-showcase__frame :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    will-change: transform;
+  }
+
+  .export-showcase__stage:hover .export-showcase__frame.is-active :global(picture) {
+    transform: scale(1.045);
+  }
+
+  .export-showcase__stage-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    background: linear-gradient(
+      to top,
+      rgba(10, 42, 30, 0.58) 0%,
+      rgba(10, 42, 30, 0) 38%
+    );
+    pointer-events: none;
+  }
+
+  .export-showcase__stage-meta {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 20px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--color-canvas);
+    pointer-events: none;
+  }
+
+  .export-showcase__stage-badge {
+    color: var(--color-gold-light);
+  }
+
+  .export-showcase__stage-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-canvas);
+    transform: translateY(0);
+    transition: transform 320ms var(--ease-out-editorial);
+  }
+
+  .export-showcase__stage:hover .export-showcase__stage-pill {
+    transform: translateX(3px);
+  }
+
+  .export-showcase__caption {
+    margin-top: 16px;
+  }
+
+  /* Mobile card */
+  .export-card {
+    background-color: var(--color-stone);
+  }
+
+  .export-card__media {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background-color: var(--color-stone);
+  }
+
+  .export-card__media :global(picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform: scale(1);
+    transition: transform 720ms var(--ease-out-editorial);
+  }
+
+  .export-card__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .export-card__link:hover .export-card__media :global(picture),
+  .export-card__link:focus-visible .export-card__media :global(picture) {
+    transform: scale(1.04);
+  }
+
+  .export-card__body {
+    position: relative;
+    padding: 18px 18px 22px;
+    background-color: var(--color-stone);
+  }
+
+  .export-card__body::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background-color: var(--color-gold);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 420ms var(--ease-out-editorial);
+    pointer-events: none;
+  }
+
+  .export-card__link:hover .export-card__body::before,
+  .export-card__link:focus-visible .export-card__body::before,
+  .export-card__link:active .export-card__body::before {
+    transform: scaleX(1);
+  }
+
+  .export-card__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    color: var(--color-forest);
+  }
+
+  .export-card__num {
+    color: var(--color-gold-text);
+  }
+
+  .export-card__title {
+    color: var(--color-forest);
+    margin-bottom: 6px;
+  }
+
+  .export-card__summary {
+    color: var(--color-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .export-showcase__row,
+    .export-showcase__row-accent,
+    .export-showcase__row-link,
+    .export-showcase__row-summary-wrap,
+    .export-showcase__frame,
+    .export-showcase__frame :global(img),
+    .export-card__media :global(picture),
+    .export-card__body::before {
+      transition-duration: 180ms;
+      transform: none !important;
+      clip-path: none !important;
+    }
+  }
+</style>

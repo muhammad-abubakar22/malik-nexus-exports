@@ -1,0 +1,53 @@
+---
+---
+
+<div class="map-tooltip" data-map-tooltip role="status" aria-hidden="true" hidden>
+  <p class="map-tooltip__name" data-map-tooltip-name></p>
+  <div class="map-tooltip__roles" data-map-tooltip-roles></div>
+</div>
+
+<style>
+  .map-tooltip {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 90;
+    pointer-events: none;
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    border: 1px solid var(--color-forest);
+    padding: 10px 14px;
+    min-width: 160px;
+    transform: translate3d(-9999px, -9999px, 0);
+  }
+
+  .map-tooltip[hidden] {
+    display: none;
+  }
+
+  .map-tooltip__name {
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--color-forest);
+    margin-bottom: 6px;
+  }
+
+  .map-tooltip__roles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .map-tooltip__roles :global(span) {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    background-color: var(--color-mist);
+    color: var(--color-forest);
+  }
+</style>

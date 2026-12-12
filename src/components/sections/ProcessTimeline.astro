@@ -1,0 +1,256 @@
+---
+import Button from '../ui/Button.astro';
+import { processSteps } from '../../data/services';
+import { filterVisible } from '../../utils/visibility';
+
+const visibleSteps = filterVisible(
+  processSteps,
+  'Process timeline',
+  (step) => step.title,
+);
+---
+
+<section class="process surface-canvas section-pad" aria-labelledby="process-heading">
+  <div class="container">
+    <div class="grid-12 process__grid">
+      <div class="process__rail">
+        <div class="process__sticky">
+          <p class="type-eyebrow process__eyebrow">05 · PROCESS</p>
+          <h2 id="process-heading" class="type-h2 process__heading" data-reveal="lines">
+            From inquiry to delivery.
+          </h2>
+          <p class="type-body process__copy">
+            Every consignment is coordinated from our Karachi office, matching product
+            specifications with commercial dispatch.
+          </p>
+          <div class="process__cta">
+            <Button href="/contact" label="Request a quote" variant="primary-light" />
+          </div>
+        </div>
+      </div>
+
+      <div class="process__track-col">
+        <div class="process__timeline" data-process-timeline>
+          <div class="process__spine" aria-hidden="true">
+            <span class="process__spine-track"></span>
+            <span class="process__spine-fill" data-process-spine></span>
+          </div>
+
+          <ol class="process__steps">
+            {
+              visibleSteps.map((step) => (
+                <li class="process__step" data-process-step>
+                  <span class="process__node" data-process-node aria-hidden="true" />
+                  <div class="process__step-inner">
+                    <p class="type-eyebrow tabular-nums process__step-num">{step.index}</p>
+                    <h3 class="type-h3 process__step-title">{step.title}</h3>
+                    <p class="type-body process__step-desc">{step.description}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .process__grid {
+    row-gap: 48px;
+  }
+
+  .process__rail {
+    grid-column: 1 / -1;
+  }
+
+  .process__track-col {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 1024px) {
+    .process__rail {
+      grid-column: 1 / span 4;
+    }
+
+    .process__sticky {
+      position: sticky;
+      top: 120px;
+    }
+
+    .process__track-col {
+      grid-column: 6 / -1;
+    }
+  }
+
+  .process__eyebrow {
+    color: var(--color-gold-text);
+    margin-bottom: 14px;
+  }
+
+  .process__heading {
+    color: var(--color-forest);
+    margin-bottom: 20px;
+  }
+
+  .process__copy {
+    color: var(--color-muted);
+    margin-bottom: 32px;
+  }
+
+  .process__timeline {
+    position: relative;
+    padding-left: 30px;
+  }
+
+  @media (min-width: 768px) {
+    .process__timeline {
+      padding-left: 48px;
+    }
+  }
+
+  .process__spine {
+    position: absolute;
+    left: 11px;
+    top: 14px;
+    bottom: 14px;
+    width: 2px;
+    pointer-events: none;
+  }
+
+  @media (min-width: 768px) {
+    .process__spine {
+      left: 16px;
+    }
+  }
+
+  .process__spine-track {
+    position: absolute;
+    inset: 0;
+    left: 0.5px;
+    width: 1px;
+    background-color: var(--color-line-strong);
+  }
+
+  .process__spine-fill {
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-gold);
+    transform: scaleY(0);
+    transform-origin: top center;
+    will-change: transform;
+  }
+
+  .process__steps {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .process__step {
+    position: relative;
+    padding: 18px 14px;
+    border-bottom: 1px solid var(--color-line);
+    opacity: 0.56;
+    transition:
+      opacity 420ms var(--ease-out-editorial),
+      background-color 360ms var(--ease-out-editorial);
+  }
+
+  @media (min-width: 768px) {
+    .process__step {
+      padding: clamp(22px, 2.8vw, 32px) 20px;
+    }
+  }
+
+  .process__step:first-child {
+    padding-top: clamp(14px, 2vw, 20px);
+  }
+
+  .process__step.is-complete {
+    opacity: 0.88;
+  }
+
+  .process__step.is-active,
+  .process__step:hover {
+    opacity: 1;
+    background-color: var(--color-stone);
+  }
+
+  .process__node {
+    position: absolute;
+    left: -22px;
+    top: 26px;
+    width: 8px;
+    height: 8px;
+    background-color: var(--color-canvas);
+    border: 1px solid var(--color-gold);
+    transition:
+      background-color 360ms var(--ease-out-editorial),
+      transform 420ms var(--ease-out-editorial),
+      outline-color 360ms var(--ease-out-editorial);
+    outline: 4px solid transparent;
+  }
+
+  .process__step.is-complete .process__node {
+    background-color: var(--color-gold);
+  }
+
+  .process__step.is-active .process__node {
+    background-color: var(--color-gold);
+    transform: scale(1.45);
+    outline-color: rgba(194, 142, 58, 0.22);
+  }
+
+  .process__step:first-child .process__node {
+    top: 22px;
+  }
+
+  @media (min-width: 768px) {
+    .process__node {
+      left: -35px;
+      top: 32px;
+    }
+  }
+
+  .process__step-num {
+    color: var(--color-gold-text);
+    margin-bottom: 8px;
+  }
+
+  .process__step-title {
+    color: var(--color-forest);
+    margin-bottom: 8px;
+    transform: translateX(0);
+    transition: transform 420ms var(--ease-out-editorial);
+  }
+
+  .process__step.is-active .process__step-title {
+    transform: translateX(8px);
+  }
+
+  .process__step:hover .process__step-title {
+    transform: translateX(6px);
+  }
+
+  .process__step.is-active:hover .process__step-title {
+    transform: translateX(8px);
+  }
+
+  .process__step-desc {
+    color: var(--color-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .process__spine-fill {
+      transform: scaleY(1) !important;
+    }
+
+    .process__step,
+    .process__node,
+    .process__step-title {
+      transition-duration: 150ms;
+      transform: none !important;
+    }
+  }
+</style>

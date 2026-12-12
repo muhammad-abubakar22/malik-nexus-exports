@@ -1,0 +1,160 @@
+---
+import CategoryTile from '../ui/CategoryTile.astro';
+import Icon from '../ui/Icon.astro';
+import { importCategories } from '../../data/imports';
+
+// Asymmetric 12-column spans: 4/4/4, 5/4/3, 3/5/4 (Section 5.6)
+const spanPattern = [
+  'imp-col-4',
+  'imp-col-4',
+  'imp-col-4',
+  'imp-col-5',
+  'imp-col-4',
+  'imp-col-3',
+  'imp-col-3',
+  'imp-col-5',
+  'imp-col-4',
+];
+---
+
+<section class="import-grid surface-stone section-pad" aria-labelledby="import-grid-heading">
+  <div class="container">
+    <div class="import-grid__header grid-12">
+      <div class="import-grid__title-col">
+        <p class="type-eyebrow import-grid__eyebrow">03 · IMPORT DIVISION</p>
+        <h2 id="import-grid-heading" class="type-h2 import-grid__heading" data-reveal="lines">
+          Imports, sourced to specification.
+        </h2>
+      </div>
+
+      <div class="import-grid__aside-col">
+        <p class="type-body import-grid__desc">
+          Medical, fire-safety, energy, technology, chemical, and industrial products sourced from
+          international suppliers into Pakistan.
+        </p>
+        <a href="/imports" class="link-underline import-grid__browse">
+          <span>Browse full import directory</span>
+          <span class="link-arrow" aria-hidden="true">
+            <Icon name="arrow" size={14} />
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <div class="import-grid__gallery" data-mask-grid>
+      {
+        importCategories.map((cat, idx) => (
+          <CategoryTile category={cat} colClass={spanPattern[idx] ?? 'imp-col-4'} />
+        ))
+      }
+    </div>
+
+    <div class="import-grid__footer">
+      <p class="type-body import-grid__prompt">
+        Need an industrial or commercial product not listed here?
+      </p>
+      <a href="/contact?type=import" class="link-underline">
+        <span>Request sourcing</span>
+        <span class="link-arrow" aria-hidden="true">
+          <Icon name="arrow" size={14} />
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .import-grid__header {
+    align-items: end;
+    row-gap: 24px;
+    margin-bottom: clamp(40px, 6vw, 72px);
+  }
+
+  .import-grid__title-col {
+    grid-column: 1 / -1;
+  }
+
+  .import-grid__aside-col {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 1024px) {
+    .import-grid__title-col {
+      grid-column: 1 / span 6;
+    }
+
+    .import-grid__aside-col {
+      grid-column: 8 / -1;
+    }
+  }
+
+  .import-grid__eyebrow {
+    color: var(--color-gold-text);
+    margin-bottom: 14px;
+  }
+
+  .import-grid__heading {
+    color: var(--color-forest);
+  }
+
+  .import-grid__desc {
+    color: var(--color-muted);
+    margin-bottom: 16px;
+  }
+
+  .import-grid__gallery {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  @media (min-width: 768px) {
+    .import-grid__gallery {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+
+    .import-grid__gallery :global(.category-tile) {
+      grid-column: span 4;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .import-grid__gallery {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .import-grid__gallery :global(.imp-col-3) {
+      grid-column: span 3;
+    }
+
+    .import-grid__gallery :global(.imp-col-4) {
+      grid-column: span 4;
+    }
+
+    .import-grid__gallery :global(.imp-col-5) {
+      grid-column: span 5;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .import-grid__gallery:hover :global(.category-tile:not(:hover) .category-tile__media) {
+      opacity: 0.88;
+    }
+  }
+
+  .import-grid__footer {
+    margin-top: clamp(40px, 6vw, 64px);
+    padding-top: 28px;
+    border-top: 1px solid var(--color-line);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .import-grid__prompt {
+    color: var(--color-ink);
+  }
+</style>

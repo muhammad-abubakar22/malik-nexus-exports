@@ -1,0 +1,181 @@
+---
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  showZoom?: boolean;
+}
+
+const { showZoom = false } = Astro.props;
+
+const roleFilters = [
+  { id: 'all', label: 'All' },
+  { id: 'import', label: 'Import sources' },
+  { id: 'export', label: 'Export markets' },
+] as const;
+
+const regions = ['All Regions', 'Asia', 'Middle East', 'Europe', 'Africa', 'Americas'] as const;
+---
+
+<div class="map-controls" data-map-controls>
+  <div class="map-controls__group" role="group" aria-label="Filter trade direction">
+    {
+      roleFilters.map((f, idx) => (
+        <button
+          type="button"
+          class={`map-pill ${idx === 0 ? 'is-active' : ''}`}
+          data-map-filter={f.id}
+          aria-pressed={idx === 0 ? 'true' : 'false'}
+        >
+          {f.label}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="map-controls__group" role="group" aria-label="Focus geographic region">
+    {
+      regions.map((region, idx) => (
+        <button
+          type="button"
+          class={`map-pill map-pill--subtle ${idx === 0 ? 'is-active' : ''}`}
+          data-map-region={region}
+          aria-pressed={idx === 0 ? 'true' : 'false'}
+        >
+          {region}
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    showZoom && (
+      <div class="map-controls__zoom" role="group" aria-label="Map zoom controls">
+        <button
+          type="button"
+          class="map-zoom-btn"
+          data-map-zoom-in
+          aria-label="Zoom in map"
+        >
+          <Icon name="plus" size={16} />
+        </button>
+        <button
+          type="button"
+          class="map-zoom-btn"
+          data-map-zoom-out
+          aria-label="Zoom out map"
+        >
+          <Icon name="minus" size={16} />
+        </button>
+        <button
+          type="button"
+          class="map-zoom-btn map-zoom-btn--reset"
+          data-map-zoom-reset
+          aria-label="Reset map zoom"
+        >
+          Reset
+        </button>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .map-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+  }
+
+  .map-controls__group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  @media (max-width: 639px) {
+    .map-controls__group {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      max-width: 100%;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+    }
+
+    .map-controls__group::-webkit-scrollbar {
+      display: none;
+    }
+
+    .map-pill {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+  }
+
+  .map-pill {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--color-line-dark);
+    background: transparent;
+    color: rgba(252, 252, 250, 0.78);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition:
+      background-color var(--dur-micro) var(--ease-out-editorial),
+      border-color var(--dur-micro) var(--ease-out-editorial),
+      color var(--dur-micro) var(--ease-out-editorial);
+  }
+
+  .map-pill--subtle {
+    border-style: dashed;
+  }
+
+  .map-pill:hover,
+  .map-pill:focus-visible {
+    border-color: var(--color-gold-light);
+    color: var(--color-canvas);
+  }
+
+  .map-pill.is-active {
+    background-color: var(--color-gold-light);
+    border-color: var(--color-gold-light);
+    border-style: solid;
+    color: var(--color-forest-deep);
+    font-weight: 600;
+  }
+
+  .map-controls__zoom {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .map-zoom-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--color-line-dark);
+    background-color: rgba(19, 60, 45, 0.72);
+    color: var(--color-canvas);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition:
+      border-color var(--dur-micro) var(--ease-out-editorial),
+      background-color var(--dur-micro) var(--ease-out-editorial);
+  }
+
+  .map-zoom-btn:hover,
+  .map-zoom-btn:focus-visible {
+    border-color: var(--color-gold-light);
+    background-color: var(--color-forest);
+  }
+</style>

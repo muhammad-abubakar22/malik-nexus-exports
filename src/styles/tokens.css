@@ -1,0 +1,76 @@
+:root {
+  /* Palette — Architectural Gallery White & Deep Forest */
+  --color-canvas: #fcfcfa;
+  --color-surface: #ffffff;
+  --color-stone: #f4f3ef;
+  --color-mist: #edf2f0;
+  --color-ink: #11221b;
+  --color-muted: #52605a;
+  --color-forest: #0f3d2b;
+  --color-forest-deep: #0a2a1e;
+  --color-sage: #9bb3af;
+  --color-gold-text: #966920;
+  --color-gold: #c28e3a;
+  --color-gold-light: #e6b964;
+  --color-line: rgba(17, 34, 27, 0.12);
+  --color-line-strong: rgba(17, 34, 27, 0.24);
+  --color-line-dark: rgba(252, 252, 250, 0.16);
+  --color-error: #a6322b;
+
+  /* Brand mark defaults (light surface) */
+  --brand-m-color: var(--color-forest);
+  --brand-wing-color: var(--color-gold);
+
+  /* Typography */
+  --font-serif: 'Fraunces Variable', Georgia, serif;
+  --font-sans: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
+
+  --type-display: clamp(2.45rem, 8.6vw, 7.25rem);
+  --type-h1: clamp(2.15rem, 6vw, 5rem);
+  --type-h2: clamp(1.75rem, 4.6vw, 3.5rem);
+  --type-h3: clamp(1.25rem, 1.8vw, 1.65rem);
+  --type-lead: clamp(1.5rem, 3vw, 2.85rem);
+  --type-body: 1.0625rem;
+  --type-small: 0.875rem;
+  --type-eyebrow: 0.75rem;
+
+  /* Layout & Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+  --space-11: 160px;
+  --space-12: 192px;
+
+  --container-max: 1380px;
+  --gutter-outer: clamp(20px, 4.5vw, 72px);
+  --gutter: clamp(16px, 2vw, 32px);
+  --section-pad: clamp(56px, 10vw, 152px);
+
+  --header-height: 64px;
+  --staging-banner-height: 0px;
+
+  /* Motion */
+  --ease-out-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-wipe: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 260ms;
+  --dur-ui: 400ms;
+  --dur-reveal: 900ms;
+  --dur-cinema: 1200ms;
+
+  /* Surfaces */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --header-height: 76px;
+  }
+}

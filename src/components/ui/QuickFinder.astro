@@ -1,0 +1,318 @@
+---
+import Icon from './Icon.astro';
+import type { Division } from '../../types/content';
+
+interface Props {
+  division: Division;
+  totalCount: number;
+  placeholder?: string;
+}
+
+const {
+  division,
+  totalCount,
+  placeholder = division === 'export'
+    ? 'Search products — e.g., Basmati, Chaunsa, Himalayan Salt…'
+    : 'Search products — e.g., Novec 1230, MRI, Solar Panels…',
+} = Astro.props;
+---
+
+<div class="quick-finder" data-quick-finder data-division={division} data-total={totalCount}>
+  <div class="quick-finder__bar">
+    <span class="quick-finder__icon" aria-hidden="true">
+      <Icon name="search" size={16} />
+    </span>
+    <label for={`qf-input-${division}`} class="sr-only">Search {division} products</label>
+    <input
+      id={`qf-input-${division}`}
+      type="search"
+      class="quick-finder__input"
+      placeholder={placeholder}
+      autocomplete="off"
+      data-qf-input
+    />
+    <button
+      type="button"
+      class="quick-finder__clear"
+      data-qf-clear
+      aria-label="Clear product search"
+      hidden
+    >
+      <Icon name="close" size={15} />
+    </button>
+    <span class="quick-finder__bar-line" aria-hidden="true"></span>
+  </div>
+
+  <div class="quick-finder__meta">
+    <p class="type-eyebrow tabular-nums quick-finder__count" data-qf-count aria-live="polite">
+      Showing {totalCount} of {totalCount} categories
+    </p>
+  </div>
+
+  <div class="quick-finder__empty" data-qf-empty hidden>
+    <p class="type-body quick-finder__empty-text">
+      No exact match found in the {division} directory.
+    </p>
+    <a href={`/contact?type=${division}`} class="link-underline">
+      <span>No exact match — request custom sourcing</span>
+      <span class="link-arrow" aria-hidden="true">
+        <Icon name="arrow" size={14} />
+      </span>
+    </a>
+  </div>
+</div>
+
+<script>
+  interface FinderTileMeta {
+    slug: string;
+    title: string;
+    summary: string;
+    items: Array<{ id: string; name: string; searchBlob: string }>;
+  }
+
+  function initQuickFinders(): void {
+    document.querySelectorAll<HTMLElement>('[data-quick-finder]').forEach((qf) => {
+      if (qf.dataset.bound === 'true') return;
+      qf.dataset.bound = 'true';
+
+      const input = qf.querySelector<HTMLInputElement>('[data-qf-input]');
+      const clearBtn = qf.querySelector<HTMLButtonElement>('[data-qf-clear]');
+      const countEl = qf.querySelector<HTMLElement>('[data-qf-count]');
+      const emptyEl = qf.querySelector<HTMLElement>('[data-qf-empty]');
+      const scope = qf.closest('section') ?? document;
+      const grid = scope.querySelector<HTMLElement>('[data-directory-grid]');
+      const dataScript = scope.querySelector<HTMLScriptElement>('[data-directory-index]');
+      if (!input || !grid || !dataScript) return;
+
+      let catalog: FinderTileMeta[] = [];
+      try {
+        catalog = JSON.parse(dataScript.textContent ?? '[]') as FinderTileMeta[];
+      } catch (_err) {
+        return;
+      }
+
+      const bySlug = new Map(catalog.map((c) => [c.slug, c]));
+      const tileWrappers = Array.from(
+        grid.querySelectorAll<HTMLElement>('[data-directory-tile]'),
+      );
+      const total = tileWrappers.length;
+      const division = qf.dataset.division ?? 'export';
+
+      const applyFilter = () => {
+        const raw = input.value.trim();
+        const query = raw.toLowerCase();
+        if (clearBtn) clearBtn.hidden = raw.length === 0;
+
+        let visibleCount = 0;
+
+        tileWrappers.forEach((wrapper) => {
+          const slug = wrapper.dataset.slug ?? '';
+          const meta = bySlug.get(slug);
+          const matchesBox = wrapper.querySelector<HTMLElement>('[data-qf-matches]');
+
+          if (!query || !meta) {
+            wrapper.hidden = false;
+            visibleCount++;
+            if (matchesBox) {
+              matchesBox.innerHTML = '';
+              matchesBox.hidden = true;
+            }
+            return;
+          }
+
+          const titleHit =
+            meta.title.toLowerCase().includes(query) ||
+            meta.summary.toLowerCase().includes(query);
+          const itemHits = meta.items.filter((item) => item.searchBlob.includes(query));
+
+          if (titleHit || itemHits.length > 0) {
+            wrapper.hidden = false;
+            visibleCount++;
+            if (matchesBox) {
+              matchesBox.innerHTML = '';
+              if (itemHits.length > 0) {
+                itemHits.slice(0, 4).forEach((hit) => {
+                  const pill = document.createElement('div');
+                  pill.className = 'qf-match-pill';
+
+                  const label = document.createElement('span');
+                  label.className = 'qf-match-pill__text type-small';
+                  label.textContent = `Matches: ${hit.name}`;
+
+                  const addBtn = document.createElement('button');
+                  addBtn.type = 'button';
+                  addBtn.className = 'qf-match-pill__add';
+                  addBtn.dataset.inquiryAdd = 'true';
+                  addBtn.dataset.itemId = hit.id;
+                  addBtn.dataset.itemLabel = hit.name;
+                  addBtn.dataset.categorySlug = slug;
+                  addBtn.dataset.division = division;
+                  addBtn.textContent = 'Add to inquiry +';
+
+                  pill.appendChild(label);
+                  pill.appendChild(addBtn);
+                  matchesBox.appendChild(pill);
+                });
+                matchesBox.hidden = false;
+              } else {
+                matchesBox.hidden = true;
+              }
+            }
+          } else {
+            wrapper.hidden = true;
+            if (matchesBox) {
+              matchesBox.innerHTML = '';
+              matchesBox.hidden = true;
+            }
+          }
+        });
+
+        if (countEl) {
+          countEl.textContent = `Showing ${visibleCount} of ${total} categories`;
+        }
+        if (emptyEl) {
+          emptyEl.hidden = visibleCount > 0;
+        }
+      };
+
+      input.addEventListener('input', applyFilter);
+      clearBtn?.addEventListener('click', () => {
+        input.value = '';
+        applyFilter();
+        input.focus();
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initQuickFinders);
+</script>
+
+<style>
+  .quick-finder {
+    margin-top: clamp(28px, 4vw, 44px);
+    max-width: 680px;
+  }
+
+  .quick-finder__bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--color-line-strong);
+    padding-bottom: 10px;
+  }
+
+  .quick-finder__icon {
+    display: inline-flex;
+    color: var(--color-muted);
+    flex-shrink: 0;
+  }
+
+  .quick-finder__input {
+    width: 100%;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    padding: 4px 0;
+    font-size: 1rem;
+    color: var(--color-ink);
+    outline: none;
+  }
+
+  .quick-finder__input::placeholder {
+    color: var(--color-muted);
+  }
+
+  .quick-finder__clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
+    border: 0;
+    background: transparent;
+    color: var(--color-muted);
+    flex-shrink: 0;
+  }
+
+  .quick-finder__clear[hidden] {
+    display: none;
+  }
+
+  .quick-finder__bar-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background-color: var(--color-gold);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 260ms var(--ease-out-editorial);
+    pointer-events: none;
+  }
+
+  .quick-finder__bar:has(input:focus) .quick-finder__bar-line {
+    transform: scaleX(1);
+  }
+
+  .quick-finder__meta {
+    margin-top: 12px;
+  }
+
+  .quick-finder__count {
+    color: var(--color-muted);
+  }
+
+  .quick-finder__empty {
+    margin-top: 28px;
+    padding: 24px;
+    border: 1px solid var(--color-line);
+    background-color: var(--color-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .quick-finder__empty[hidden] {
+    display: none;
+  }
+
+  .quick-finder__empty-text {
+    color: var(--color-muted);
+  }
+
+  :global(.qf-match-pill) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding: 8px 12px;
+    border: 1px solid var(--color-line);
+    background-color: var(--color-canvas);
+  }
+
+  :global(.qf-match-pill__text) {
+    color: var(--color-ink);
+  }
+
+  :global(.qf-match-pill__add) {
+    min-height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--color-forest);
+    background: transparent;
+    color: var(--color-forest);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  :global(.qf-match-pill__add:hover),
+  :global(.qf-match-pill__add:focus-visible) {
+    background-color: var(--color-forest);
+    color: var(--color-canvas);
+  }
+</style>

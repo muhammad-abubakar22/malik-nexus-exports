@@ -1,0 +1,547 @@
+---
+import Button from '../ui/Button.astro';
+import {
+  siteConfig,
+  EXPORT_NAV_CATEGORIES,
+  IMPORT_NAV_CATEGORIES,
+} from '../../data/site.config';
+
+interface Props {
+  formId?: string;
+}
+
+const { formId = 'site-inquiry-form' } = Astro.props;
+---
+
+<div class="inquiry__panel" data-reveal="up">
+  <form
+    id={formId}
+    class="inquiry-form"
+    data-inquiry-form
+    data-endpoint={siteConfig.inquiryEndpoint}
+    novalidate
+  >
+    <div id={`${formId}-saved-banner`} class="inquiry-form__saved" data-saved-list-banner hidden>
+      <p class="type-small inquiry-form__saved-text" data-saved-list-label></p>
+      <button type="button" class="inquiry-form__saved-btn" data-attach-saved-list>
+        Attach to inquiry
+      </button>
+    </div>
+
+    <fieldset class="inquiry-form__segments">
+      <legend class="type-eyebrow inquiry-form__legend">Inquiry Direction</legend>
+      <div class="inquiry-form__seg-row">
+        <label class="inquiry-form__seg">
+          <input type="radio" name="direction" value="Buy from Pakistan" checked />
+          <span>Buy from Pakistan</span>
+        </label>
+        <label class="inquiry-form__seg">
+          <input type="radio" name="direction" value="Source into Pakistan" />
+          <span>Source into Pakistan</span>
+        </label>
+        <label class="inquiry-form__seg">
+          <input type="radio" name="direction" value="Logistics only" />
+          <span>Logistics only</span>
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="inquiry-form__row">
+      <div class="field">
+        <div class="field__control">
+          <input
+            id={`${formId}-name`}
+            name="name"
+            type="text"
+            required
+            placeholder=" "
+            autocomplete="name"
+          />
+          <label for={`${formId}-name`}>Full Name *</label>
+          <span class="field__bar" aria-hidden="true"></span>
+        </div>
+        <p class="field__error" id={`${formId}-name-error`} aria-live="polite"></p>
+      </div>
+
+      <div class="field">
+        <div class="field__control">
+          <input
+            id={`${formId}-company`}
+            name="company"
+            type="text"
+            placeholder=" "
+            autocomplete="organization"
+          />
+          <label for={`${formId}-company`}>Company</label>
+          <span class="field__bar" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="inquiry-form__row">
+      <div class="field">
+        <div class="field__control">
+          <input
+            id={`${formId}-country`}
+            name="country"
+            type="text"
+            required
+            placeholder=" "
+            autocomplete="country-name"
+          />
+          <label for={`${formId}-country`}>Country *</label>
+          <span class="field__bar" aria-hidden="true"></span>
+        </div>
+        <p class="field__error" id={`${formId}-country-error`} aria-live="polite"></p>
+      </div>
+
+      <div class="field">
+        <div class="field__control">
+          <input
+            id={`${formId}-contact`}
+            name="contact"
+            type="text"
+            required
+            placeholder=" "
+          />
+          <label for={`${formId}-contact`}>Email or WhatsApp Number *</label>
+          <span class="field__bar" aria-hidden="true"></span>
+        </div>
+        <p class="field__error" id={`${formId}-contact-error`} aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="field field--select">
+      <div class="field__control">
+        <select id={`${formId}-product`} name="product">
+          <option value="">Select category or product (optional)</option>
+          <optgroup label="Exports from Pakistan">
+            {
+              EXPORT_NAV_CATEGORIES.map((cat) => (
+                <option value={`export:${cat.slug}`}>{cat.title}</option>
+              ))
+            }
+          </optgroup>
+          <optgroup label="Imports into Pakistan">
+            {
+              IMPORT_NAV_CATEGORIES.map((cat) => (
+                <option value={`import:${cat.slug}`}>{cat.title}</option>
+              ))
+            }
+          </optgroup>
+          <option value="other">Other / Custom Sourcing</option>
+        </select>
+        <label for={`${formId}-product`}>Product of Interest</label>
+        <span class="field__bar" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field__control">
+        <textarea
+          id={`${formId}-message`}
+          name="message"
+          rows="3"
+          required
+          placeholder=" "
+        ></textarea>
+        <label for={`${formId}-message`}>Quantity &amp; Destination *</label>
+        <span class="field__bar" aria-hidden="true"></span>
+      </div>
+      <p class="field__error" id={`${formId}-message-error`} aria-live="polite"></p>
+    </div>
+
+    <!-- Honeypot spam trap -->
+    <div class="sr-only" aria-hidden="true">
+      <label for={`${formId}-website`}>Website URL</label>
+      <input id={`${formId}-website`} name="website_url" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <div class="inquiry-form__actions">
+      <Button type="submit" label="Send inquiry" variant="primary-light" />
+    </div>
+
+    <p class="inquiry-form__status" data-form-status role="status" aria-live="polite"></p>
+  </form>
+</div>
+
+<script>
+  function initInquiryForms(): void {
+    const params = new URLSearchParams(window.location.search);
+    const typeParam = params.get('type');
+    const countryParam = params.get('country');
+    const productParam = params.get('product');
+
+    document.querySelectorAll<HTMLFormElement>('[data-inquiry-form]').forEach((form) => {
+      if (form.dataset.bound === 'true') return;
+      form.dataset.bound = 'true';
+
+      // Prefill from URL params (?type=export&country=UAE&product=rice)
+      if (typeParam === 'export') {
+        const radio = form.querySelector<HTMLInputElement>('input[value="Buy from Pakistan"]');
+        if (radio) radio.checked = true;
+      } else if (typeParam === 'import') {
+        const radio = form.querySelector<HTMLInputElement>('input[value="Source into Pakistan"]');
+        if (radio) radio.checked = true;
+      } else if (typeParam === 'logistics') {
+        const radio = form.querySelector<HTMLInputElement>('input[value="Logistics only"]');
+        if (radio) radio.checked = true;
+      }
+
+      if (countryParam) {
+        const countryInput = form.querySelector<HTMLInputElement>('input[name="country"]');
+        if (countryInput && !countryInput.value) countryInput.value = countryParam;
+      }
+
+      const productSelect = form.querySelector<HTMLSelectElement>('select[name="product"]');
+      if (productParam && productSelect) {
+        const exact = Array.from(productSelect.options).find(
+          (opt) =>
+            opt.value === productParam ||
+            opt.value === `export:${productParam}` ||
+            opt.value === `import:${productParam}`,
+        );
+        if (exact) productSelect.value = exact.value;
+      }
+
+      const messageInput = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
+      if (typeParam === 'profile' && messageInput && !messageInput.value) {
+        messageInput.value = 'Please share the Malik Nexus Exports Company Profile PDF.';
+      }
+
+      const statusEl = form.querySelector<HTMLElement>('[data-form-status]');
+      const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+      const requiredFields: Array<{ name: string; msg: string }> = [
+        { name: 'name', msg: 'Please enter your full name.' },
+        { name: 'country', msg: 'Please enter your country.' },
+        { name: 'contact', msg: 'Please provide an email address or WhatsApp number.' },
+        { name: 'message', msg: 'Please describe quantity and destination.' },
+      ];
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (statusEl) statusEl.textContent = '';
+
+        const honeypot = form.querySelector<HTMLInputElement>('input[name="website_url"]');
+        if (honeypot && honeypot.value.trim() !== '') return;
+
+        let firstInvalid: HTMLElement | null = null;
+
+        for (const req of requiredFields) {
+          const input = form.querySelector<HTMLInputElement | HTMLTextAreaElement>(
+            `[name="${req.name}"]`,
+          );
+          if (!input) continue;
+          const err = document.getElementById(`${input.id}-error`);
+          if (input.value.trim() === '') {
+            input.setAttribute('aria-invalid', 'true');
+            if (err) {
+              input.setAttribute('aria-describedby', err.id);
+              err.textContent = req.msg;
+            }
+            if (!firstInvalid) firstInvalid = input;
+          } else {
+            input.removeAttribute('aria-invalid');
+            input.removeAttribute('aria-describedby');
+            if (err) err.textContent = '';
+          }
+        }
+
+        if (firstInvalid) {
+          firstInvalid.focus();
+          return;
+        }
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          const labelNodes = submitBtn.querySelectorAll<HTMLElement>(
+            '.split-roll__primary, .split-roll__clone',
+          );
+          labelNodes.forEach((n) => {
+            n.textContent = 'Sending…';
+          });
+        }
+
+        const endpoint = form.dataset.endpoint ?? '';
+        const payload = Object.fromEntries(new FormData(form).entries());
+
+        try {
+          if (endpoint && !endpoint.includes('example.invalid')) {
+            const res = await fetch(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+              body: JSON.stringify(payload),
+            });
+            if (!res.ok) throw new Error('Submission error');
+          }
+
+          form.reset();
+          if (statusEl) {
+            statusEl.textContent =
+              'Inquiry received. Our Karachi desk will reply by email or WhatsApp.';
+            statusEl.dataset.state = 'success';
+          }
+        } catch (_err) {
+          if (statusEl) {
+            statusEl.textContent =
+              'Unable to submit automatically right now. Please message us directly on WhatsApp or email.';
+            statusEl.dataset.state = 'error';
+          }
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            const labelNodes = submitBtn.querySelectorAll<HTMLElement>(
+              '.split-roll__primary, .split-roll__clone',
+            );
+            labelNodes.forEach((n) => {
+              n.textContent = 'Send inquiry';
+            });
+          }
+        }
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initInquiryForms);
+</script>
+
+<style>
+  .inquiry__panel {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
+    padding: clamp(22px, 4vw, 52px);
+  }
+
+  .inquiry-form {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .inquiry-form__saved {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    background-color: var(--color-mist);
+    border: 1px solid var(--color-line);
+  }
+
+  .inquiry-form__saved[hidden] {
+    display: none;
+  }
+
+  .inquiry-form__saved-text {
+    color: var(--color-forest);
+    font-weight: 500;
+  }
+
+  .inquiry-form__saved-btn {
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--color-forest);
+    background: transparent;
+    color: var(--color-forest);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .inquiry-form__segments {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  .inquiry-form__legend {
+    color: var(--color-muted);
+    margin-bottom: 12px;
+  }
+
+  .inquiry-form__seg-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    border: 1px solid var(--color-line-strong);
+  }
+
+  @media (min-width: 640px) {
+    .inquiry-form__seg-row {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .inquiry-form__seg {
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-align: center;
+    color: var(--color-muted);
+    border-bottom: 1px solid var(--color-line);
+    transition:
+      background-color var(--dur-micro) var(--ease-out-editorial),
+      color var(--dur-micro) var(--ease-out-editorial);
+  }
+
+  @media (min-width: 640px) {
+    .inquiry-form__seg {
+      border-bottom: 0;
+      border-right: 1px solid var(--color-line);
+    }
+
+    .inquiry-form__seg:last-child {
+      border-right: 0;
+    }
+  }
+
+  .inquiry-form__seg:last-child {
+    border-bottom: 0;
+  }
+
+  .inquiry-form__seg input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .inquiry-form__seg:has(input:checked) {
+    background-color: var(--color-forest);
+    color: var(--color-canvas);
+  }
+
+  .inquiry-form__seg:has(input:focus-visible) {
+    outline: 2px solid var(--color-forest);
+    outline-offset: -2px;
+  }
+
+  .inquiry-form__row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  @media (min-width: 640px) {
+    .inquiry-form__row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .field__control {
+    position: relative;
+    padding-top: 18px;
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--color-line-strong);
+    border-radius: 0;
+    padding: 10px 0 8px;
+    font-size: 1rem;
+    color: var(--color-ink);
+    outline: none;
+  }
+
+  .field textarea {
+    resize: vertical;
+    min-height: 76px;
+  }
+
+  .field label {
+    position: absolute;
+    left: 0;
+    top: 26px;
+    font-size: 0.9375rem;
+    color: var(--color-muted);
+    pointer-events: none;
+    transition:
+      transform 200ms var(--ease-out-editorial),
+      font-size 200ms var(--ease-out-editorial),
+      color 200ms var(--ease-out-editorial);
+    transform-origin: left top;
+  }
+
+  .field--select label,
+  .field input:focus + label,
+  .field input:not(:placeholder-shown) + label,
+  .field textarea:focus + label,
+  .field textarea:not(:placeholder-shown) + label {
+    transform: translateY(-24px);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-forest);
+  }
+
+  .field__bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background-color: var(--color-gold);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 260ms var(--ease-out-editorial);
+    pointer-events: none;
+  }
+
+  .field__control:has(input:focus) .field__bar,
+  .field__control:has(select:focus) .field__bar,
+  .field__control:has(textarea:focus) .field__bar {
+    transform: scaleX(1);
+  }
+
+  .field:has([aria-invalid='true']) input,
+  .field:has([aria-invalid='true']) textarea {
+    border-bottom-color: var(--color-error);
+  }
+
+  .field__error {
+    margin-top: 6px;
+    font-size: 0.8125rem;
+    color: var(--color-error);
+    min-height: 1.1em;
+  }
+
+  .inquiry-form__actions {
+    padding-top: 4px;
+  }
+
+  @media (max-width: 639px) {
+    .inquiry-form__actions :global(.mnx-btn) {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+
+  .inquiry-form__status {
+    font-size: var(--type-small);
+    min-height: 1.4em;
+    color: var(--color-forest);
+    font-weight: 500;
+  }
+
+  .inquiry-form__status[data-state='error'] {
+    color: var(--color-error);
+  }
+</style>

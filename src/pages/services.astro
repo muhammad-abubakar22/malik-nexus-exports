@@ -1,0 +1,225 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProcessTimeline from '../components/sections/ProcessTimeline.astro';
+import Accordion from '../components/ui/Accordion.astro';
+import Button from '../components/ui/Button.astro';
+import BackLink from '../components/ui/BackLink.astro';
+import { serviceItems, tradeTerms, serviceFaqs } from '../data/services';
+import { filterVisible } from '../utils/visibility';
+
+const visibleServices = filterVisible(
+  serviceItems,
+  'Services directory',
+  (item) => item.title,
+);
+const visibleTerms = filterVisible(tradeTerms, 'Trade terms', (item) => item.label);
+const visibleFaqs = filterVisible(serviceFaqs, 'Service FAQs', (item) => item.question);
+---
+
+<BaseLayout
+  title="Services & Process | Malik Nexus Exports"
+  description="Product sourcing, procurement, documentation, and freight coordination out of Karachi, Pakistan."
+  headerTheme="light"
+  breadcrumbs={[
+    { name: 'Home', item: '/' },
+    { name: 'Services', item: '/services' },
+  ]}
+>
+  <section class="srv-hero surface-canvas">
+    <div class="container">
+      <div class="page-nav-row">
+        <BackLink href="/" label="Back to Home" />
+        <nav class="srv-hero__breadcrumb type-eyebrow" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true"> / </span>
+          <span aria-current="page">Services</span>
+        </nav>
+      </div>
+
+      <p class="type-eyebrow srv-hero__eyebrow">TRADE COORDINATION · KARACHI</p>
+      <h1 class="type-h1 srv-hero__title" data-reveal="lines">
+        Sourcing, documentation, and freight.
+      </h1>
+      <p class="type-body srv-hero__desc">
+        Import and export consignments coordinated from our Gulshan-e-Iqbal desk in Karachi.
+      </p>
+    </div>
+  </section>
+
+  <section class="srv-list surface-canvas section-pad hairline-top" aria-labelledby="srv-dir-heading">
+    <div class="container">
+      <div class="srv-list__head">
+        <p class="type-eyebrow srv-list__eyebrow">CAPABILITIES</p>
+        <h2 id="srv-dir-heading" class="type-h2 srv-list__title" data-reveal="lines">
+          Service scope
+        </h2>
+      </div>
+
+      <ol class="srv-grid" data-reveal="stagger">
+        {
+          visibleServices.map((item) => (
+            <li class="srv-grid__cell">
+              <p class="type-eyebrow tabular-nums srv-grid__num">{item.index}</p>
+              <h3 class="type-h3 srv-grid__title">{item.title}</h3>
+              <p class="type-body srv-grid__desc">{item.description}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <div class="hairline-top">
+    <ProcessTimeline />
+  </div>
+
+  {
+    visibleTerms.length > 0 && (
+      <section class="srv-terms surface-stone hairline-top section-pad" aria-labelledby="srv-terms-heading">
+        <div class="container">
+          <p class="type-eyebrow srv-list__eyebrow">COMMERCIAL TERMS</p>
+          <h2 id="srv-terms-heading" class="type-h2 srv-list__title">
+            Trade &amp; shipping terms
+          </h2>
+          <dl class="srv-terms__list">
+            {visibleTerms.map((term) => (
+              <div class="srv-terms__row">
+                <dt class="type-eyebrow">{term.label}</dt>
+                <dd class="type-body">{term.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    visibleFaqs.length > 0 && (
+      <section class="srv-faq surface-canvas hairline-top section-pad" aria-labelledby="srv-faq-heading">
+        <div class="container">
+          <p class="type-eyebrow srv-list__eyebrow">QUESTIONS</p>
+          <h2 id="srv-faq-heading" class="type-h2 srv-list__title">
+            Frequently asked questions
+          </h2>
+          <Accordion items={visibleFaqs} />
+        </div>
+      </section>
+    )
+  }
+
+  <section class="srv-cta surface-stone hairline-top section-pad">
+    <div class="container srv-cta__inner">
+      <div>
+        <p class="type-eyebrow srv-list__eyebrow">DIRECT DESK</p>
+        <h2 class="type-h2 srv-list__title">Discuss a shipment or sourcing requirement.</h2>
+      </div>
+      <Button href="/contact" label="Request a quote" variant="primary-light" />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .srv-hero {
+    padding-top: clamp(40px, 6vw, 72px);
+    padding-bottom: clamp(48px, 6vw, 72px);
+  }
+
+  .srv-hero__breadcrumb {
+    color: var(--color-muted);
+  }
+
+  .srv-hero__eyebrow,
+  .srv-list__eyebrow {
+    color: var(--color-gold-text);
+    margin-bottom: 12px;
+  }
+
+  .srv-hero__title,
+  .srv-list__title {
+    color: var(--color-forest);
+  }
+
+  .srv-hero__desc {
+    color: var(--color-muted);
+    margin-top: 20px;
+  }
+
+  .srv-list__head {
+    margin-bottom: clamp(32px, 5vw, 56px);
+  }
+
+  .srv-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    border-top: 1px solid var(--color-line);
+  }
+
+  @media (min-width: 768px) {
+    .srv-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .srv-grid__cell {
+    padding: clamp(24px, 3.5vw, 40px) 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  @media (min-width: 768px) {
+    .srv-grid__cell {
+      padding: clamp(28px, 3.5vw, 44px);
+    }
+
+    .srv-grid__cell:nth-child(odd) {
+      padding-left: 0;
+      border-right: 1px solid var(--color-line);
+    }
+
+    .srv-grid__cell:nth-child(even) {
+      padding-right: 0;
+    }
+  }
+
+  .srv-grid__num {
+    color: var(--color-gold-text);
+    margin-bottom: 10px;
+  }
+
+  .srv-grid__title {
+    color: var(--color-forest);
+    margin-bottom: 8px;
+  }
+
+  .srv-grid__desc {
+    color: var(--color-muted);
+  }
+
+  .srv-terms__list {
+    margin-top: 32px;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .srv-terms__row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding-block: 20px;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  @media (min-width: 768px) {
+    .srv-terms__row {
+      grid-template-columns: 260px 1fr;
+      align-items: baseline;
+    }
+  }
+
+  .srv-cta__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+</style>

@@ -1,0 +1,291 @@
+---
+import BrandMark from '../ui/BrandMark.astro';
+import Icon from '../ui/Icon.astro';
+import {
+  siteConfig,
+  EXPORT_NAV_CATEGORIES,
+  IMPORT_NAV_CATEGORIES,
+} from '../../data/site.config';
+---
+
+<footer class="site-footer surface-forest no-print" data-surface="dark" transition:persist="site-footer">
+  <!-- Single faint outlined M monogram watermark cropped bottom-right -->
+  <svg
+    class="site-footer__watermark"
+    viewBox="0 0 400 400"
+    fill="none"
+    aria-hidden="true"
+  >
+    <path
+      d="M36 376V72H112L200 218L288 72H364V376H294V184L200 332L106 184V376H36Z"
+      stroke="#FCFCFA"
+      stroke-width="2"
+    />
+  </svg>
+
+  <div class="container site-footer__inner">
+    <div class="site-footer__grid grid-12">
+      <div class="site-footer__col site-footer__col--brand">
+        <a href="/" class="site-footer__brand" aria-label="Malik Nexus Exports — Home">
+          <BrandMark />
+        </a>
+        <p class="site-footer__legal type-small">{siteConfig.legalName}</p>
+        <address class="site-footer__address type-small">
+          <span>{siteConfig.address.line1}</span>
+          <span>{siteConfig.address.line2}</span>
+          <span>
+            {siteConfig.address.city}, {siteConfig.address.country}
+          </span>
+        </address>
+        <div class="site-footer__contact">
+          {
+            siteConfig.phones.map((phone) => (
+              <a
+                href={`tel:${phone.replace(/\s+/g, '')}`}
+                class="site-footer__link tabular-nums"
+              >
+                {phone}
+              </a>
+            ))
+          }
+          <a href={`mailto:${siteConfig.email}`} class="site-footer__link">
+            {siteConfig.email}
+          </a>
+        </div>
+      </div>
+
+      <div class="site-footer__col site-footer__col--exports">
+        <p class="site-footer__heading type-eyebrow">Export Division</p>
+        <ul class="site-footer__list">
+          {
+            EXPORT_NAV_CATEGORIES.map((cat) => (
+              <li>
+                <a href={`/exports/${cat.slug}`} class="site-footer__link">
+                  {cat.title}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="site-footer__col site-footer__col--imports">
+        <p class="site-footer__heading type-eyebrow">Import Division</p>
+        <ul class="site-footer__list">
+          {
+            IMPORT_NAV_CATEGORIES.map((cat) => (
+              <li>
+                <a href={`/imports/${cat.slug}`} class="site-footer__link">
+                  {cat.title}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="site-footer__col site-footer__col--company">
+        <p class="site-footer__heading type-eyebrow">Company</p>
+        <ul class="site-footer__list">
+          <li><a href="/network" class="site-footer__link">Trade Network</a></li>
+          <li><a href="/services" class="site-footer__link">Services & Process</a></li>
+          <li><a href="/about" class="site-footer__link">About Us</a></li>
+          <li><a href="/contact" class="site-footer__link">Contact & Inquiry</a></li>
+          <li>
+            <a href={siteConfig.profilePdf.path} download class="site-footer__link">
+              Company Profile ({siteConfig.profilePdf.sizeLabel})
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="site-footer__bottom">
+      <p class="site-footer__copy type-small">
+        © 2026 {siteConfig.legalName} · {siteConfig.address.city}, {siteConfig.address.country}
+      </p>
+      <div class="site-footer__bottom-links">
+        <a href="/privacy" class="site-footer__link type-small">Privacy</a>
+        <a href="#top" id="footer-back-to-top" class="site-footer__top type-small">
+          <span>Back to top</span>
+          <Icon name="arrow" size={14} class="site-footer__top-icon" />
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    --brand-m-color: var(--color-sage);
+    --brand-wing-color: var(--color-gold-light);
+    --brand-wordmark-color: var(--color-canvas);
+    --brand-sub-color: rgba(252, 252, 250, 0.72);
+    position: relative;
+    overflow: hidden;
+    padding-top: clamp(64px, 8vw, 112px);
+    padding-bottom: 36px;
+  }
+
+  .site-footer__watermark {
+    position: absolute;
+    right: -48px;
+    bottom: -64px;
+    width: clamp(240px, 30vw, 420px);
+    height: auto;
+    opacity: 0.05;
+    pointer-events: none;
+  }
+
+  .site-footer__inner {
+    position: relative;
+    z-index: 1;
+  }
+
+  .site-footer__grid {
+    padding-bottom: clamp(48px, 6vw, 72px);
+    border-bottom: 1px solid var(--color-line-dark);
+    row-gap: 40px;
+  }
+
+  .site-footer__col--brand {
+    grid-column: 1 / -1;
+  }
+
+  .site-footer__col--exports,
+  .site-footer__col--imports,
+  .site-footer__col--company {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 768px) {
+    .site-footer__col--brand {
+      grid-column: span 4;
+    }
+
+    .site-footer__col--exports {
+      grid-column: span 4;
+    }
+
+    .site-footer__col--imports {
+      grid-column: span 4;
+    }
+
+    .site-footer__col--company {
+      grid-column: span 4;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .site-footer__col--brand {
+      grid-column: 1 / span 4;
+    }
+
+    .site-footer__col--exports {
+      grid-column: 5 / span 3;
+    }
+
+    .site-footer__col--imports {
+      grid-column: 8 / span 3;
+    }
+
+    .site-footer__col--company {
+      grid-column: 11 / span 2;
+    }
+  }
+
+  .site-footer__brand {
+    display: inline-flex;
+    margin-bottom: 18px;
+  }
+
+  .site-footer__legal {
+    color: var(--color-canvas);
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+
+  .site-footer__address {
+    display: flex;
+    flex-direction: column;
+    font-style: normal;
+    color: rgba(252, 252, 250, 0.72);
+    margin-bottom: 18px;
+  }
+
+  .site-footer__contact {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .site-footer__heading {
+    color: var(--color-gold-light);
+    margin-bottom: 16px;
+  }
+
+  .site-footer__list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  @media (max-width: 767px) {
+    .site-footer__col--exports .site-footer__list,
+    .site-footer__col--imports .site-footer__list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 16px;
+    }
+  }
+
+  .site-footer__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    font-size: var(--type-small);
+    color: rgba(252, 252, 250, 0.8);
+    transition: color var(--dur-micro) var(--ease-out-editorial);
+  }
+
+  .site-footer__link:hover,
+  .site-footer__link:focus-visible {
+    color: var(--color-gold-light);
+  }
+
+  .site-footer__bottom {
+    padding-top: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .site-footer__copy {
+    color: rgba(252, 252, 250, 0.68);
+  }
+
+  .site-footer__bottom-links {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .site-footer__top {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-gold-light);
+  }
+
+  .site-footer__top :global(.site-footer__top-icon) {
+    transform: rotate(-90deg);
+    transition: transform var(--dur-micro) var(--ease-out-editorial);
+  }
+
+  .site-footer__top:hover :global(.site-footer__top-icon),
+  .site-footer__top:focus-visible :global(.site-footer__top-icon) {
+    transform: rotate(-90deg) translateX(3px);
+  }
+</style>

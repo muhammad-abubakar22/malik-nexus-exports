@@ -1,0 +1,60 @@
+---
+interface Props {
+  format?: 'short' | 'full';
+  class?: string;
+}
+
+const { format = 'short', class: className = '' } = Astro.props;
+
+const initialTime = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Karachi',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+}).format(new Date());
+---
+
+<span
+  class={`live-clock tabular-nums ${className}`.trim()}
+  data-live-clock={format}
+>
+  {format === 'full' ? `Karachi · ${initialTime} PKT (UTC+5)` : `${initialTime} PKT`}
+</span>
+
+<script>
+  let clockIntervalId: number | null = null;
+
+  function updateClocks(): void {
+    const formatted = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Karachi',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(new Date());
+
+    document.querySelectorAll<HTMLElement>('[data-live-clock]').forEach((el) => {
+      const fmt = el.dataset.liveClock;
+      el.textContent =
+        fmt === 'full' ? `Karachi · ${formatted} PKT (UTC+5)` : `${formatted} PKT`;
+    });
+  }
+
+  function startClocks(): void {
+    if (clockIntervalId !== null) {
+      window.clearInterval(clockIntervalId);
+      clockIntervalId = null;
+    }
+    if (document.querySelectorAll('[data-live-clock]').length === 0) return;
+    updateClocks();
+    clockIntervalId = window.setInterval(updateClocks, 30000);
+  }
+
+  document.addEventListener('astro:before-swap', () => {
+    if (clockIntervalId !== null) {
+      window.clearInterval(clockIntervalId);
+      clockIntervalId = null;
+    }
+  });
+
+  document.addEventListener('astro:page-load', startClocks);
+</script>

@@ -1,0 +1,65 @@
+/* A4 B2B Spec Sheet Print Stylesheet */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 18mm 16mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+
+  header,
+  footer,
+  nav,
+  .staging-banner,
+  .mobile-menu,
+  .sticky-mobile-bar,
+  .inquiry-drawer,
+  .inquiry-toast,
+  .category-gallery,
+  .related-categories,
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    padding-top: 0 !important;
+  }
+
+  .print-letterhead {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1.5pt solid #000000;
+    padding-bottom: 8pt;
+    margin-bottom: 16pt;
+    font-size: 9pt;
+  }
+
+  .spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    page-break-inside: avoid;
+  }
+
+  .spec-table th,
+  .spec-table td {
+    border-bottom: 0.5pt solid #999999;
+    padding: 6pt 4pt;
+    text-align: left;
+    color: #000000 !important;
+  }
+
+  a::after {
+    content: '';
+  }
+}
+
+.print-letterhead {
+  display: none;
+}

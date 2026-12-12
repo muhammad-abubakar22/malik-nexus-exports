@@ -1,0 +1,81 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  href: string;
+  label: string;
+  theme?: 'light' | 'dark';
+  class?: string;
+}
+
+const { href, label, theme = 'light', class: className = '' } = Astro.props;
+---
+
+<a
+  href={href}
+  class={`back-link ${theme === 'dark' ? 'back-link--dark' : 'back-link--light'} ${className}`.trim()}
+>
+  <span class="back-link__arrow" aria-hidden="true">
+    <Icon name="arrow-left" size={14} />
+  </span>
+  <span class="type-eyebrow back-link__label">{label}</span>
+</a>
+
+<style>
+  .back-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding-bottom: 2px;
+    color: var(--color-forest);
+    transition: color 260ms var(--ease-out-editorial);
+  }
+
+  .back-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 4px;
+    height: 1px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 280ms var(--ease-out-editorial);
+  }
+
+  .back-link__arrow {
+    display: inline-flex;
+    transition: transform 280ms var(--ease-out-editorial);
+  }
+
+  .back-link:hover::after,
+  .back-link:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  .back-link:hover .back-link__arrow,
+  .back-link:focus-visible .back-link__arrow {
+    transform: translateX(-4px);
+  }
+
+  .back-link--dark {
+    color: var(--color-gold-light);
+  }
+
+  .back-link--dark:hover,
+  .back-link--dark:focus-visible {
+    color: var(--color-canvas);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .back-link,
+    .back-link::after,
+    .back-link__arrow {
+      transition-duration: 120ms;
+      transform: none !important;
+    }
+  }
+</style>

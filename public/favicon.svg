@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" fill="#0F3D2B"/>
+  <!-- Placeholder geometric M + rising wing mark -->
+  <path d="M13 48V18H21.5L32 34L42.5 18H51V48H43.5V29.5L32 45.5L20.5 29.5V48H13Z" fill="#FCFCFA"/>
+  <path d="M35.5 19.5C39.5 15.2 44.8 13.4 51.5 12.5C47.5 16.5 42.5 19.2 35.5 19.5Z" fill="#E6B964"/>
+  <path d="M37.5 13.8C41.2 10.6 45.8 9.2 51.5 8.5C48 11.7 43.4 13.5 37.5 13.8Z" fill="#E6B964"/>
+</svg>

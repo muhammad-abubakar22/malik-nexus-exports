@@ -1,0 +1,172 @@
+---
+import { operatingPrinciples } from '../../data/services';
+import { filterVisible } from '../../utils/visibility';
+
+const visiblePrinciples = filterVisible(
+  operatingPrinciples,
+  'Operating principles',
+  (item) => item.title,
+);
+const hasSecondRow = visiblePrinciples.length > 2;
+---
+
+<section class="why-us surface-mist section-pad" aria-labelledby="why-us-heading">
+  <div class="container">
+    <div class="why-us__header grid-12">
+      <div class="why-us__title-col">
+        <p class="type-eyebrow why-us__eyebrow">06 · OPERATING PRINCIPLES</p>
+        <h2 id="why-us-heading" class="type-h2 why-us__heading" data-reveal="lines">
+          Two-way trade from one desk.
+        </h2>
+      </div>
+    </div>
+
+    <div class="why-us__grid-wrap" data-why-section>
+      <hr class="rule-line" data-reveal="rule" />
+      <span class="why-us__v-rule" data-reveal="v-rule" aria-hidden="true"></span>
+      {hasSecondRow && <hr class="rule-line why-us__mid-rule" data-reveal="rule" />}
+
+      <div class="why-us__grid" data-reveal="why-stagger">
+        {
+          visiblePrinciples.map((item) => (
+            <article class="why-us__cell">
+              <span class="why-us__cell-accent" aria-hidden="true"></span>
+              <p class="type-eyebrow tabular-nums why-us__num">{item.index}</p>
+              <h3 class="type-h3 why-us__title">{item.title}</h3>
+              <p class="type-body why-us__desc">{item.description}</p>
+            </article>
+          ))
+        }
+      </div>
+
+      <hr class="rule-line" data-reveal="rule" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .why-us__header {
+    margin-bottom: clamp(40px, 6vw, 72px);
+  }
+
+  .why-us__title-col {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 1024px) {
+    .why-us__title-col {
+      grid-column: 1 / span 7;
+    }
+  }
+
+  .why-us__eyebrow {
+    color: var(--color-gold-text);
+    margin-bottom: 14px;
+  }
+
+  .why-us__heading {
+    color: var(--color-forest);
+  }
+
+  .why-us__grid-wrap {
+    position: relative;
+  }
+
+  .why-us__v-rule,
+  .why-us__mid-rule {
+    display: none;
+  }
+
+  .why-us__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .why-us__cell {
+    position: relative;
+    padding: clamp(28px, 4vw, 48px) 0;
+  }
+
+  .why-us__cell + .why-us__cell {
+    border-top: 1px solid var(--color-line);
+  }
+
+  @media (min-width: 768px) {
+    .why-us__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .why-us__cell + .why-us__cell {
+      border-top: 0;
+    }
+
+    .why-us__v-rule {
+      display: block;
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background-color: var(--color-line);
+      transform-origin: top center;
+      pointer-events: none;
+    }
+
+    .why-us__mid-rule {
+      display: block;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      pointer-events: none;
+    }
+
+    .why-us__cell {
+      padding: clamp(32px, 4vw, 52px);
+    }
+
+    .why-us__cell:nth-child(odd) {
+      padding-left: 0;
+    }
+
+    .why-us__cell:nth-child(even) {
+      padding-right: 0;
+    }
+  }
+
+  .why-us__cell-accent {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background-color: var(--color-gold);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 480ms var(--ease-out-editorial);
+    pointer-events: none;
+  }
+
+  .why-us__cell:hover .why-us__cell-accent {
+    transform: scaleX(1);
+  }
+
+  .why-us__num {
+    color: var(--color-gold-text);
+    margin-bottom: 14px;
+  }
+
+  .why-us__title {
+    color: var(--color-forest);
+    margin-bottom: 12px;
+    transition: transform 420ms var(--ease-out-editorial);
+  }
+
+  .why-us__cell:hover .why-us__title {
+    transform: translateX(4px);
+  }
+
+  .why-us__desc {
+    color: var(--color-muted);
+  }
+</style>

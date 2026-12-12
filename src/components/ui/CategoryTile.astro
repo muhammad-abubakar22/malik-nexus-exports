@@ -1,0 +1,265 @@
+---
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import type { Category } from '../../types/content';
+
+interface Props {
+  category: Category;
+  colClass?: string;
+}
+
+const { category, colClass = 'import-tile--4' } = Astro.props;
+const href = category.division === 'export' ? `/exports/${category.slug}` : `/imports/${category.slug}`;
+const ctaLabel = category.division === 'export' ? 'Explore export' : 'Explore import';
+---
+
+<article class={`category-tile ${colClass}`.trim()} data-reveal="mask">
+  <a href={href} class="category-tile__link">
+    <div class="category-tile__media">
+      <Picture
+        src={category.heroImage.src}
+        alt={category.heroImage.alt}
+        widths={[400, 720]}
+        sizes="(min-width: 1024px) 38vw, 100vw"
+        formats={['avif', 'webp']}
+        fallbackFormat="jpg"
+        loading="lazy"
+        decoding="async"
+        class="category-tile__img photo-grade"
+      />
+      <div class="category-tile__scrim" aria-hidden="true"></div>
+      <span class="category-tile__hover-cue type-eyebrow" aria-hidden="true">
+        <span>{ctaLabel}</span>
+        <Icon name="arrow" size={13} />
+      </span>
+    </div>
+
+    <div class="category-tile__caption">
+      <span class="category-tile__gold-rule" aria-hidden="true"></span>
+      <div class="category-tile__head">
+        <span class="type-eyebrow tabular-nums category-tile__index">{category.index}</span>
+        <span class="category-tile__arrow-box" aria-hidden="true">
+          <span class="category-tile__arrow category-tile__arrow--primary">
+            <Icon name="arrow-up-right" size={16} />
+          </span>
+          <span class="category-tile__arrow category-tile__arrow--clone">
+            <Icon name="arrow-up-right" size={16} />
+          </span>
+        </span>
+      </div>
+      <h3 class="type-h3 category-tile__title">{category.title}</h3>
+      <p class="type-small category-tile__summary">{category.summary}</p>
+    </div>
+  </a>
+</article>
+
+<style>
+  .category-tile {
+    grid-column: 1 / -1;
+    background-color: var(--color-surface);
+    transition: background-color 420ms var(--ease-out-editorial);
+  }
+
+  .category-tile__link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .category-tile__media {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--color-stone);
+    aspect-ratio: 4 / 3;
+    transition: opacity 480ms var(--ease-out-editorial);
+  }
+
+  @media (min-width: 768px) {
+    .category-tile__media {
+      aspect-ratio: 4 / 5;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .category-tile__media {
+      aspect-ratio: auto;
+      height: clamp(320px, 28vw, 410px);
+    }
+  }
+
+  .category-tile__media :global(picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform: scale(1);
+    transition: transform 820ms var(--ease-out-editorial);
+  }
+
+  .category-tile__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .category-tile__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgba(10, 42, 30, 0.66) 0%,
+      rgba(10, 42, 30, 0.14) 38%,
+      rgba(10, 42, 30, 0) 64%
+    );
+    opacity: 0;
+    transition: opacity 480ms var(--ease-out-editorial);
+    pointer-events: none;
+  }
+
+  .category-tile__hover-cue {
+    position: absolute;
+    left: 20px;
+    bottom: 18px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-gold-light);
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity 420ms var(--ease-out-editorial),
+      transform 460ms var(--ease-out-editorial);
+    pointer-events: none;
+  }
+
+  .category-tile__caption {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: clamp(20px, 2.4vw, 28px);
+    background-color: var(--color-surface);
+    transition: background-color 420ms var(--ease-out-editorial);
+  }
+
+  /* Crisp burnished-gold architectural seam sweeping left-to-right on hover */
+  .category-tile__gold-rule {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background-color: var(--color-gold);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 500ms var(--ease-out-editorial);
+    pointer-events: none;
+  }
+
+  .category-tile__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .category-tile__index {
+    color: var(--color-gold-text);
+    transition: transform 360ms var(--ease-out-editorial);
+  }
+
+  .category-tile__arrow-box {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    overflow: hidden;
+    color: var(--color-forest);
+  }
+
+  .category-tile__arrow {
+    display: inline-flex;
+    transition: transform 420ms var(--ease-out-editorial);
+  }
+
+  .category-tile__arrow--clone {
+    position: absolute;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+    transform: translate(-115%, 115%);
+  }
+
+  .category-tile__title {
+    color: var(--color-forest);
+    margin-bottom: 8px;
+    transition:
+      transform 420ms var(--ease-out-editorial),
+      color 320ms var(--ease-out-editorial);
+  }
+
+  .category-tile__summary {
+    color: var(--color-muted);
+  }
+
+  /* Studio hover choreography (zero boxy outer border!) */
+  .category-tile:hover .category-tile__media :global(picture),
+  .category-tile:focus-within .category-tile__media :global(picture) {
+    transform: scale(1.06);
+  }
+
+  .category-tile:hover .category-tile__scrim,
+  .category-tile:focus-within .category-tile__scrim {
+    opacity: 1;
+  }
+
+  .category-tile:hover .category-tile__hover-cue,
+  .category-tile:focus-within .category-tile__hover-cue {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .category-tile:hover .category-tile__gold-rule,
+  .category-tile:focus-within .category-tile__gold-rule {
+    transform: scaleX(1);
+  }
+
+  .category-tile:hover .category-tile__caption,
+  .category-tile:focus-within .category-tile__caption {
+    background-color: #fafaf7;
+  }
+
+  .category-tile:hover .category-tile__title,
+  .category-tile:focus-within .category-tile__title {
+    color: var(--color-forest-deep);
+    transform: translateX(4px);
+  }
+
+  .category-tile:hover .category-tile__arrow--primary,
+  .category-tile:focus-within .category-tile__arrow--primary {
+    transform: translate(115%, -115%);
+  }
+
+  .category-tile:hover .category-tile__arrow--clone,
+  .category-tile:focus-within .category-tile__arrow--clone {
+    transform: translate(0, 0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .category-tile__media :global(picture),
+    .category-tile__scrim,
+    .category-tile__hover-cue,
+    .category-tile__gold-rule,
+    .category-tile__title,
+    .category-tile__arrow {
+      transition-duration: 180ms;
+      transform: none !important;
+    }
+
+    .category-tile__arrow--clone {
+      display: none;
+    }
+  }
+</style>

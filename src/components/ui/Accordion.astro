@@ -1,0 +1,123 @@
+---
+import Icon from './Icon.astro';
+
+export interface AccordionEntry {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  items: AccordionEntry[];
+}
+
+const { items } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <div class="accordion" data-accordion>
+      {items.map((item, idx) => (
+        <div class="accordion__item" data-accordion-item>
+          <button
+            type="button"
+            class="accordion__trigger"
+            aria-expanded="false"
+            aria-controls={`acc-panel-${idx}`}
+            data-accordion-trigger
+          >
+            <span class="type-h3 accordion__question">{item.question}</span>
+            <span class="accordion__icon" aria-hidden="true">
+              <Icon name="plus" size={16} />
+            </span>
+          </button>
+          <div id={`acc-panel-${idx}`} class="accordion__panel" data-accordion-panel>
+            <div class="accordion__panel-inner">
+              <p class="type-body accordion__answer">{item.answer}</p>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+<script>
+  function initAccordions(): void {
+    document.querySelectorAll<HTMLElement>('[data-accordion]').forEach((root) => {
+      if (root.dataset.bound === 'true') return;
+      root.dataset.bound = 'true';
+
+      root.addEventListener('click', (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const btn = target.closest<HTMLButtonElement>('[data-accordion-trigger]');
+        if (!btn) return;
+        const item = btn.closest<HTMLElement>('[data-accordion-item]');
+        if (!item) return;
+
+        const isOpen = item.dataset.open === 'true';
+        item.dataset.open = isOpen ? 'false' : 'true';
+        btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initAccordions);
+</script>
+
+<style>
+  .accordion {
+    border-top: 1px solid var(--color-line);
+  }
+
+  .accordion__item {
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .accordion__trigger {
+    width: 100%;
+    min-height: 56px;
+    padding: 20px 0;
+    border: 0;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    text-align: left;
+  }
+
+  .accordion__question {
+    color: var(--color-forest);
+  }
+
+  .accordion__icon {
+    display: inline-flex;
+    color: var(--color-forest);
+    flex-shrink: 0;
+    transition: transform 360ms var(--ease-out-editorial);
+  }
+
+  .accordion__item[data-open='true'] .accordion__icon {
+    transform: rotate(45deg);
+  }
+
+  .accordion__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 360ms var(--ease-out-editorial);
+  }
+
+  .accordion__item[data-open='true'] .accordion__panel {
+    grid-template-rows: 1fr;
+  }
+
+  .accordion__panel-inner {
+    overflow: hidden;
+  }
+
+  .accordion__answer {
+    color: var(--color-muted);
+    padding-bottom: 24px;
+  }
+</style>

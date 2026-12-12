@@ -1,0 +1,230 @@
+---
+import { Picture } from 'astro:assets';
+import Icon from '../ui/Icon.astro';
+import { media } from '../../data/media';
+
+const divisions = [
+  {
+    index: '01',
+    title: 'Export from Pakistan',
+    description:
+      'Rice, produce, oilseeds, salt, feed, textiles, leather, and seafood—supplied out of Karachi.',
+    cta: 'Explore exports',
+    href: '/exports',
+    asset: media.divExport,
+  },
+  {
+    index: '02',
+    title: 'Import into Pakistan',
+    description:
+      'Medical and fire-safety equipment, solar energy, electronics, chemicals, machinery, and commercial materials—sourced to specification.',
+    cta: 'Explore imports',
+    href: '/imports',
+    asset: media.divImport,
+  },
+] as const;
+---
+
+<section class="divisions surface-canvas" aria-label="Operating divisions">
+  <div class="divisions__frame">
+    {
+      divisions.map((div, idx) => (
+        <a
+          href={div.href}
+          class={`divisions__plate ${idx === 0 ? 'divisions__plate--left' : 'divisions__plate--right'}`}
+          data-division-plate
+        >
+          <span class="divisions__top-bar" aria-hidden="true"></span>
+          <div class="divisions__media">
+            <Picture
+              src={div.asset.src}
+              alt={div.asset.alt}
+              widths={[480, 768, 1080]}
+              sizes="(min-width: 768px) 50vw, 100vw"
+              formats={['avif', 'webp']}
+              fallbackFormat="jpg"
+              loading="lazy"
+              decoding="async"
+              class="divisions__img photo-grade"
+            />
+            <div class="divisions__scrim" aria-hidden="true" />
+          </div>
+
+          <div class="divisions__content">
+            <p class="type-eyebrow tabular-nums divisions__num">{div.index}</p>
+            <h2 class="type-h2 divisions__title">{div.title}</h2>
+            <p class="type-body divisions__desc">{div.description}</p>
+            <span class="divisions__cta type-small">
+              <span>{div.cta}</span>
+              <span class="divisions__arrow" aria-hidden="true">
+                <Icon name="arrow" size={15} />
+              </span>
+            </span>
+          </div>
+        </a>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .divisions {
+    padding: 0 var(--gutter-outer);
+  }
+
+  .divisions__frame {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    background-color: var(--color-canvas);
+  }
+
+  @media (min-width: 768px) {
+    .divisions {
+      padding: 8px;
+    }
+
+    .divisions__frame {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1px;
+    }
+  }
+
+  .divisions__plate {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 360px;
+    overflow: hidden;
+    background-color: var(--color-forest-deep);
+    color: var(--color-canvas);
+  }
+
+  .divisions__top-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    z-index: 4;
+    background-color: var(--color-gold-light);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 560ms var(--ease-out-editorial);
+    pointer-events: none;
+  }
+
+  @media (min-width: 768px) {
+    .divisions__plate {
+      min-height: 600px;
+      height: 86svh;
+      max-height: 860px;
+    }
+  }
+
+  .divisions__media {
+    position: absolute;
+    inset: 0;
+    transition: opacity 720ms var(--ease-out-editorial);
+  }
+
+  .divisions__media :global(picture),
+  .divisions__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 880ms var(--ease-out-editorial);
+  }
+
+  .divisions__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgba(10, 42, 30, 0.8) 0%,
+      rgba(10, 42, 30, 0.28) 45%,
+      rgba(10, 42, 30, 0) 68%
+    );
+    pointer-events: none;
+  }
+
+  .divisions__content {
+    position: relative;
+    z-index: 2;
+    padding: 24px 20px;
+    max-width: 54ch;
+    transform: translateY(0);
+    transition: transform 520ms var(--ease-out-editorial);
+  }
+
+  @media (min-width: 768px) {
+    .divisions__content {
+      padding: clamp(28px, 4.5vw, 56px);
+    }
+  }
+
+  .divisions__num {
+    color: var(--color-gold-light);
+    margin-bottom: 12px;
+  }
+
+  .divisions__title {
+    color: var(--color-canvas);
+    margin-bottom: 14px;
+  }
+
+  .divisions__desc {
+    color: rgba(252, 252, 250, 0.86);
+    margin-bottom: 24px;
+  }
+
+  .divisions__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-gold-light);
+  }
+
+  .divisions__arrow {
+    display: inline-flex;
+    transition: transform 360ms var(--ease-out-editorial);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .divisions__frame:hover .divisions__plate:not(:hover) .divisions__media {
+      opacity: 0.78;
+    }
+
+    .divisions__plate:hover .divisions__top-bar,
+    .divisions__plate:focus-visible .divisions__top-bar {
+      transform: scaleX(1);
+    }
+
+    .divisions__plate:hover .divisions__content,
+    .divisions__plate:focus-visible .divisions__content {
+      transform: translateY(-6px);
+    }
+
+    .divisions__plate:hover .divisions__media :global(img),
+    .divisions__plate:focus-visible .divisions__media :global(img) {
+      transform: scale(1.06);
+    }
+
+    .divisions__plate:hover .divisions__arrow,
+    .divisions__plate:focus-visible .divisions__arrow {
+      transform: translateX(6px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .divisions__media,
+    .divisions__media :global(img),
+    .divisions__arrow {
+      transition-duration: 180ms;
+      transform: none !important;
+    }
+  }
+</style>

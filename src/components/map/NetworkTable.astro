@@ -1,0 +1,246 @@
+---
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import { importCountries, importRegions, exportCountries } from '../../data/network';
+import { importCategories } from '../../data/imports';
+import { exportCategories } from '../../data/exports';
+import { filterVisible } from '../../utils/visibility';
+
+const visibleImports = filterVisible(
+  importCountries,
+  'Network table import countries',
+  (c) => c.name,
+);
+const visibleExports = filterVisible(
+  exportCountries,
+  'Network table export countries',
+  (c) => c.name,
+);
+
+const categoryTitleMap = new Map<string, { title: string; href: string }>();
+importCategories.forEach((c) => categoryTitleMap.set(c.slug, { title: c.title, href: `/imports/${c.slug}` }));
+exportCategories.forEach((c) => categoryTitleMap.set(c.slug, { title: c.title, href: `/exports/${c.slug}` }));
+---
+
+<section class="network-table surface-canvas section-pad" aria-labelledby="network-directory-heading">
+  <div class="container">
+    <div class="network-table__head grid-12">
+      <div class="network-table__head-left">
+        <p class="type-eyebrow network-table__eyebrow">TRADE DIRECTORY</p>
+        <h2 id="network-directory-heading" class="type-h2 network-table__title" data-reveal="lines">
+          Sourcing origins &amp; inquiry reach.
+        </h2>
+      </div>
+      <div class="network-table__head-right">
+        <p class="type-body network-table__desc">
+          Confirmed import sourcing countries and regional corridors connected with our Karachi
+          trade desk.
+        </p>
+      </div>
+    </div>
+
+    <div class="network-table__wrap">
+      <table class="network-ledger">
+        <thead>
+          <tr>
+            <th scope="col" class="type-eyebrow">Market / Region</th>
+            <th scope="col" class="type-eyebrow">Geography</th>
+            <th scope="col" class="type-eyebrow">Direction</th>
+            <th scope="col" class="type-eyebrow">Key Categories</th>
+            <th scope="col" class="type-eyebrow">Inquiry</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            visibleImports.map((node) => (
+              <tr>
+                <td class="network-ledger__name">
+                  <span class="type-h3">{node.name}</span>
+                </td>
+                <td class="type-small network-ledger__muted">{node.region}</td>
+                <td class="type-small">Import source</td>
+                <td class="type-small network-ledger__cats">
+                  {node.categorySlugs && node.categorySlugs.length > 0 ? (
+                    node.categorySlugs.map((slug, idx) => {
+                      const info = categoryTitleMap.get(slug);
+                      return info ? (
+                        <>
+                          {idx > 0 && <span aria-hidden="true">, </span>}
+                          <a href={info.href} class="link-underline">
+                            {info.title}
+                          </a>
+                        </>
+                      ) : null;
+                    })
+                  ) : (
+                    <span class="network-ledger__muted">Confirmed on inquiry</span>
+                  )}
+                </td>
+                <td>
+                  <a
+                    href={`/contact?type=import&country=${encodeURIComponent(node.name)}`}
+                    class="link-underline"
+                  >
+                    <span>Inquire</span>
+                    <span class="link-arrow" aria-hidden="true">
+                      <Icon name="arrow" size={14} />
+                    </span>
+                  </a>
+                </td>
+              </tr>
+            ))
+          }
+
+          {
+            importRegions.map((region) => (
+              <tr>
+                <td class="network-ledger__name">
+                  <span class="type-h3">{region.name}</span>
+                </td>
+                <td class="type-small network-ledger__muted">Regional corridor</td>
+                <td class="type-small">Import region</td>
+                <td class="type-small network-ledger__muted">Multi-category industrial &amp; medical sourcing</td>
+                <td>
+                  <a
+                    href={`/contact?type=import&country=${encodeURIComponent(region.name)}`}
+                    class="link-underline"
+                  >
+                    <span>Inquire</span>
+                    <span class="link-arrow" aria-hidden="true">
+                      <Icon name="arrow" size={14} />
+                    </span>
+                  </a>
+                </td>
+              </tr>
+            ))
+          }
+
+          {
+            visibleExports.length > 0 ? (
+              visibleExports.map((node) => (
+                <tr>
+                  <td class="network-ledger__name">
+                    <span class="type-h3">{node.name}</span>
+                  </td>
+                  <td class="type-small network-ledger__muted">{node.region}</td>
+                  <td class="type-small">Export destination</td>
+                  <td class="type-small network-ledger__muted">Pakistani export commodities</td>
+                  <td>
+                    <a
+                      href={`/contact?type=export&country=${encodeURIComponent(node.name)}`}
+                      class="link-underline"
+                    >
+                      <span>Inquire</span>
+                      <span class="link-arrow" aria-hidden="true">
+                        <Icon name="arrow" size={14} />
+                      </span>
+                    </a>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td class="network-ledger__name">
+                  <span class="type-h3">Worldwide Export Inquiries</span>
+                </td>
+                <td class="type-small network-ledger__muted">Global ports</td>
+                <td class="type-small">Export markets</td>
+                <td class="type-small network-ledger__muted">
+                  Tell us your destination port for Pakistani rice, produce, salt, feed, textiles,
+                  and seafood.
+                </td>
+                <td>
+                  <a href="/contact?type=export" class="link-underline">
+                    <span>Tell us your destination</span>
+                    <span class="link-arrow" aria-hidden="true">
+                      <Icon name="arrow" size={14} />
+                    </span>
+                  </a>
+                </td>
+              </tr>
+            )
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="network-table__cta">
+      <Button href="/contact" label="Request a quote" variant="primary-light" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .network-table__head {
+    align-items: end;
+    row-gap: 20px;
+    margin-bottom: clamp(32px, 5vw, 56px);
+  }
+
+  .network-table__head-left {
+    grid-column: 1 / -1;
+  }
+
+  .network-table__head-right {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 1024px) {
+    .network-table__head-left {
+      grid-column: 1 / span 6;
+    }
+
+    .network-table__head-right {
+      grid-column: 8 / -1;
+    }
+  }
+
+  .network-table__eyebrow {
+    color: var(--color-gold-text);
+    margin-bottom: 12px;
+  }
+
+  .network-table__title {
+    color: var(--color-forest);
+  }
+
+  .network-table__desc {
+    color: var(--color-muted);
+  }
+
+  .network-table__wrap {
+    overflow-x: auto;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .network-ledger {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 680px;
+  }
+
+  .network-ledger th,
+  .network-ledger td {
+    text-align: left;
+    padding: 18px 16px 18px 0;
+    border-bottom: 1px solid var(--color-line);
+    vertical-align: middle;
+  }
+
+  .network-ledger th {
+    color: var(--color-muted);
+    padding-block: 14px;
+  }
+
+  .network-ledger__name {
+    color: var(--color-forest);
+  }
+
+  .network-ledger__muted {
+    color: var(--color-muted);
+  }
+
+  .network-table__cta {
+    margin-top: clamp(32px, 5vw, 48px);
+  }
+</style>

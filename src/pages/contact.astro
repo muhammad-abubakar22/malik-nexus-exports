@@ -1,0 +1,237 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/ui/Button.astro';
+import LiveClock from '../components/ui/LiveClock.astro';
+import Icon from '../components/ui/Icon.astro';
+import BackLink from '../components/ui/BackLink.astro';
+import InquiryForm from '../components/sections/InquiryForm.astro';
+import { siteConfig, buildWhatsAppUrl } from '../data/site.config';
+
+const whatsappHref = buildWhatsAppUrl(
+  'Hello Malik Nexus Exports, I would like to discuss a trade inquiry.',
+);
+---
+
+<BaseLayout
+  title="Contact & Inquiry Desk | Malik Nexus Exports"
+  description="Reach Malik Nexus Exports SMC Pvt Ltd in Gulshan-e-Iqbal, Karachi by phone, WhatsApp, email, or inquiry form."
+  headerTheme="light"
+  breadcrumbs={[
+    { name: 'Home', item: '/' },
+    { name: 'Contact', item: '/contact' },
+  ]}
+>
+  <section class="contact-page surface-canvas section-pad">
+    <div class="container">
+      <div class="page-nav-row">
+        <BackLink href="/" label="Back to Home" />
+        <nav class="contact-page__breadcrumb type-eyebrow" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true"> / </span>
+          <span aria-current="page">Contact</span>
+        </nav>
+      </div>
+
+      <div class="grid-12 contact-page__grid">
+        <div class="contact-page__info">
+          <p class="type-eyebrow contact-page__eyebrow">INQUIRY DESK · KARACHI</p>
+          <h1 class="type-h1 contact-page__title" data-reveal="lines">
+            Contact our Karachi desk.
+          </h1>
+
+          <div class="contact-page__clock">
+            <LiveClock format="full" />
+          </div>
+
+          <div class="contact-page__whatsapp">
+            <Button
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              label="Chat on WhatsApp"
+              icon="whatsapp"
+              variant="primary-light"
+            />
+          </div>
+
+          <dl class="contact-page__details">
+            <div class="contact-page__row">
+              <dt class="type-eyebrow contact-page__label">Phones</dt>
+              <dd class="type-body tabular-nums">
+                {
+                  siteConfig.phones.map((phone, i) => (
+                    <>
+                      {i > 0 && <span aria-hidden="true"> · </span>}
+                      <a href={`tel:${phone.replace(/\s+/g, '')}`} class="link-underline">
+                        {phone}
+                      </a>
+                    </>
+                  ))
+                }
+              </dd>
+            </div>
+
+            <div class="contact-page__row">
+              <dt class="type-eyebrow contact-page__label">Email</dt>
+              <dd class="type-body">
+                <a href={`mailto:${siteConfig.email}`} class="link-underline">
+                  {siteConfig.email}
+                </a>
+              </dd>
+            </div>
+
+            <div class="contact-page__row">
+              <dt class="type-eyebrow contact-page__label">Office Address</dt>
+              <dd class="type-body contact-page__addr">
+                {siteConfig.address.line1}, {siteConfig.address.line2}, {siteConfig.address.city},{' '}
+                {siteConfig.address.country}
+              </dd>
+            </div>
+          </dl>
+
+          <!-- Static architectural street plate linking to Google Maps -->
+          <a
+            href={siteConfig.address.googleMapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="location-plate"
+            aria-label="Open Gulshan-e-Iqbal, Karachi office location in Google Maps"
+          >
+            <svg
+              class="location-plate__svg"
+              viewBox="0 0 400 220"
+              fill="none"
+              aria-hidden="true"
+            >
+              <rect width="400" height="220" fill="#F4F3EF" />
+              <path d="M0 70H400M0 150H400M95 0V220M295 0V220" stroke="#11221B" stroke-opacity="0.1" stroke-width="1" />
+              <path d="M20 190L360 32" stroke="#0F3D2B" stroke-opacity="0.35" stroke-width="4" />
+              <path d="M180 0L215 220" stroke="#11221B" stroke-opacity="0.18" stroke-width="2" />
+              <circle cx="204" cy="104" r="14" stroke="#C28E3A" stroke-width="1.5" fill="#FCFCFA" />
+              <circle cx="204" cy="104" r="5" fill="#0F3D2B" />
+              <text x="24" y="34" fill="#52605A" font-family="sans-serif" font-size="10" font-weight="600" letter-spacing="1.6">
+                GULSHAN-E-IQBAL · KARACHI
+              </text>
+              <text x="24" y="204" fill="#0F3D2B" font-family="sans-serif" font-size="10" font-weight="600" letter-spacing="1.2">
+                RASHID MINHAS ROAD · 24.8607° N, 67.0011° E
+              </text>
+            </svg>
+            <span class="location-plate__caption type-small">
+              <span>RJ Shopping Mall, Rashid Minhas Road — Open in Google Maps</span>
+              <Icon name="arrow-up-right" size={15} />
+            </span>
+          </a>
+        </div>
+
+        <div class="contact-page__form-col">
+          <InquiryForm formId="contact-inquiry-form" />
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact-page {
+    padding-top: clamp(40px, 6vw, 72px);
+  }
+
+  .contact-page__breadcrumb {
+    color: var(--color-muted);
+  }
+
+  .contact-page__grid {
+    row-gap: 48px;
+    align-items: start;
+  }
+
+  .contact-page__info {
+    grid-column: 1 / -1;
+  }
+
+  .contact-page__form-col {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 1024px) {
+    .contact-page__info {
+      grid-column: 1 / span 5;
+    }
+
+    .contact-page__form-col {
+      grid-column: 7 / -1;
+    }
+  }
+
+  .contact-page__eyebrow {
+    color: var(--color-gold-text);
+    margin-bottom: 12px;
+  }
+
+  .contact-page__title {
+    color: var(--color-forest);
+    margin-bottom: 18px;
+  }
+
+  .contact-page__clock {
+    color: var(--color-muted);
+    font-size: var(--type-small);
+    margin-bottom: 24px;
+  }
+
+  .contact-page__whatsapp {
+    margin-bottom: 32px;
+  }
+
+  .contact-page__details {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding-top: 24px;
+    border-top: 1px solid var(--color-line);
+    margin-bottom: 32px;
+  }
+
+  .contact-page__row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .contact-page__label {
+    color: var(--color-muted);
+  }
+
+  .contact-page__addr {
+    color: var(--color-ink);
+  }
+
+  .location-plate {
+    display: block;
+    border: 1px solid var(--color-line);
+    background-color: var(--color-surface);
+    transition: border-color var(--dur-micro) var(--ease-out-editorial);
+  }
+
+  .location-plate:hover,
+  .location-plate:focus-visible {
+    border-color: var(--color-forest);
+  }
+
+  .location-plate__svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .location-plate__caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--color-line);
+    color: var(--color-forest);
+    font-weight: 500;
+  }
+</style>

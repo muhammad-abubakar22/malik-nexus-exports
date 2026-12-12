@@ -1,0 +1,514 @@
+---
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import BackLink from '../ui/BackLink.astro';
+import MapControls from './MapControls.astro';
+import MapTooltip from './MapTooltip.astro';
+import MapDrawer from './MapDrawer.astro';
+import {
+  importCountries,
+  importRegions,
+  exportCountries,
+  KARACHI_HUB,
+} from '../../data/network';
+import { importCategories } from '../../data/imports';
+import { exportCategories } from '../../data/exports';
+import { filterVisible } from '../../utils/visibility';
+
+interface Props {
+  mode?: 'home' | 'network';
+}
+
+const { mode = 'home' } = Astro.props;
+
+const visibleImports = filterVisible(
+  importCountries,
+  'Trade network countries',
+  (c) => c.name,
+);
+const visibleExports = filterVisible(
+  exportCountries,
+  'Export network countries',
+  (c) => c.name,
+);
+
+const categoryMap: Record<string, { title: string; href: string }> = {};
+importCategories.forEach((c) => {
+  categoryMap[c.slug] = { title: c.title, href: `/imports/${c.slug}` };
+});
+exportCategories.forEach((c) => {
+  categoryMap[c.slug] = { title: c.title, href: `/exports/${c.slug}` };
+});
+
+const payload = {
+  mode,
+  geoUrl: mode === 'network' ? '/geo/countries-50m.json' : '/geo/countries-110m.json',
+  hub: KARACHI_HUB,
+  importCountries: visibleImports,
+  exportCountries: visibleExports,
+  importRegions,
+  categoryMap,
+};
+---
+
+<section
+  class={`trade-map surface-forest ${mode === 'network' ? 'trade-map--network' : 'trade-map--home'}`}
+  data-surface="dark"
+  data-trade-map
+  data-mode={mode}
+  aria-labelledby="trade-map-heading"
+>
+  <div class="trade-map__pin-frame" data-map-pin>
+    <div class="container trade-map__inner">
+      {
+        mode === 'home' ? (
+          <div class="trade-map__home-grid grid-12">
+            <div class="trade-map__sidebar">
+              <div class="trade-map__heading-block" data-scene>
+                <p class="type-eyebrow trade-map__eyebrow">04 · TRADE NETWORK</p>
+                <h2 id="trade-map-heading" class="type-h2 trade-map__heading">
+                  Where we trade.
+                </h2>
+                <p class="type-small tabular-nums trade-map__hub">
+                  Hub: {KARACHI_HUB.name} ({KARACHI_HUB.label})
+                </p>
+              </div>
+
+              <div class="trade-map__phases">
+                <div class="trade-map__phase is-active" data-map-phase="import">
+                  <p class="type-eyebrow trade-map__phase-label">IMPORT SOURCES</p>
+                  <p class="type-body trade-map__phase-copy">
+                    Confirmed sourcing links across {visibleImports.length} countries and{' '}
+                    {importRegions.length} regional corridors feeding Karachi.
+                  </p>
+                </div>
+
+                <div class="trade-map__phase" data-map-phase="export">
+                  <p class="type-eyebrow trade-map__phase-label trade-map__phase-label--gold">
+                    EXPORT MARKETS
+                  </p>
+                  <p class="type-body trade-map__phase-copy">
+                    {visibleExports.length > 0
+                      ? `Outward shipments to ${visibleExports.length} confirmed destination markets.`
+                      : 'Worldwide export inquiries — tell us your destination.'}
+                  </p>
+                  <a href="/contact?type=export" class="trade-map__export-link">
+                    <span>Tell us your destination</span>
+                    <Icon name="arrow" size={14} />
+                  </a>
+                </div>
+              </div>
+
+              <div class="trade-map__controls-wrap">
+                <MapControls showZoom={false} />
+              </div>
+
+              <div class="trade-map__hint" data-map-hint>
+                <a href="/network" class="trade-map__hint-link">
+                  <span>Select a country or open /network</span>
+                  <Icon name="arrow" size={14} />
+                </a>
+              </div>
+            </div>
+
+            <div class="trade-map__canvas-col">
+              <div class="trade-map__stage" data-map-stage>
+                <svg
+                  class="trade-map__svg"
+                  data-map-svg
+                  viewBox="0 0 960 520"
+                  role="img"
+                  aria-label="Interactive global trade map centered on Karachi, Pakistan"
+                >
+                  <rect width="960" height="520" fill="#0A2A1E" />
+                  <g class="map-viewport" data-map-viewport></g>
+                </svg>
+                <p class="type-small trade-map__loading" data-map-loading>
+                  Loading world topology…
+                </p>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div class="trade-map__network-wrap">
+            <div class="page-nav-row">
+              <BackLink href="/" label="Back to Home" theme="dark" />
+            </div>
+            <div class="trade-map__network-head">
+              <div>
+                <p class="type-eyebrow trade-map__eyebrow">
+                  KARACHI HUB · {KARACHI_HUB.label}
+                </p>
+                <h1 id="trade-map-heading" class="type-h1 trade-map__heading">
+                  Global trade network
+                </h1>
+              </div>
+
+              <div class="trade-map__network-actions">
+                <Button
+                  href="/contact?type=export"
+                  label="Tell us your destination"
+                  variant="primary-dark"
+                  size="compact"
+                />
+              </div>
+            </div>
+
+            <div class="trade-map__network-controls">
+              <MapControls showZoom={true} />
+            </div>
+
+            <div class="trade-map__stage trade-map__stage--full" data-map-stage>
+              <svg
+                class="trade-map__svg"
+                data-map-svg
+                viewBox="0 0 1120 580"
+                role="img"
+                aria-label="Full interactive global trade map centered on Karachi, Pakistan"
+              >
+                <rect width="1120" height="580" fill="#0A2A1E" />
+                <g class="map-viewport" data-map-viewport></g>
+              </svg>
+              <p class="type-small trade-map__loading" data-map-loading>
+                Loading world topology…
+              </p>
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </div>
+
+  <script type="application/json" data-map-payload set:html={JSON.stringify(payload)} />
+  <MapTooltip />
+  <MapDrawer />
+</section>
+
+<style>
+  .trade-map {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .trade-map--home .trade-map__pin-frame {
+    padding-block: clamp(48px, 6vw, 80px);
+  }
+
+  @media (min-width: 1024px) {
+    .trade-map--home .trade-map__pin-frame {
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      padding-block: clamp(48px, 5svh, 72px);
+    }
+  }
+
+  .trade-map--network .trade-map__pin-frame {
+    min-height: 100svh;
+    padding-top: calc(var(--header-height) + var(--staging-banner-height, 0px) + 28px);
+    padding-bottom: 36px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .trade-map__inner {
+    width: 100%;
+  }
+
+  .trade-map__home-grid {
+    align-items: center;
+    row-gap: 32px;
+  }
+
+  .trade-map__sidebar {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .trade-map__canvas-col {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 1024px) {
+    .trade-map__sidebar {
+      grid-column: 1 / span 4;
+    }
+
+    .trade-map__canvas-col {
+      grid-column: 5 / -1;
+    }
+  }
+
+  .trade-map__eyebrow {
+    color: var(--color-gold-light);
+    margin-bottom: 10px;
+  }
+
+  .trade-map__heading {
+    color: var(--color-canvas);
+  }
+
+  .trade-map__hub {
+    color: var(--color-sage);
+    margin-top: 8px;
+  }
+
+  .trade-map__phases {
+    position: relative;
+    padding-block: 18px;
+    border-top: 1px solid var(--color-line-dark);
+    border-bottom: 1px solid var(--color-line-dark);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .trade-map__phase {
+    transition: opacity 400ms var(--ease-out-editorial);
+  }
+
+  .trade-map__phase:not(.is-active) {
+    opacity: 0.42;
+  }
+
+  .trade-map__phase-label {
+    color: var(--color-sage);
+    margin-bottom: 6px;
+  }
+
+  .trade-map__phase-label--gold {
+    color: var(--color-gold-light);
+  }
+
+  .trade-map__phase-copy {
+    color: rgba(252, 252, 250, 0.86);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .trade-map__export-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: var(--type-small);
+    font-weight: 500;
+    color: var(--color-gold-light);
+  }
+
+  .trade-map__hint-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--type-small);
+    color: var(--color-gold-light);
+  }
+
+  .trade-map__stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 960 / 520;
+    border: 1px solid var(--color-line-dark);
+    background-color: var(--color-forest-deep);
+    overflow: hidden;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  @media (max-width: 639px) {
+    .trade-map__sidebar {
+      gap: 16px;
+    }
+
+    .trade-map__stage {
+      aspect-ratio: 4 / 3;
+    }
+  }
+
+  .trade-map__stage--full {
+    aspect-ratio: 1120 / 580;
+    max-height: 66svh;
+  }
+
+  .trade-map__stage[data-pannable='true'] {
+    cursor: grab;
+  }
+
+  .trade-map__stage[data-panning='true'] {
+    cursor: grabbing;
+  }
+
+  .trade-map__svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    user-select: none;
+  }
+
+  .trade-map__loading {
+    position: absolute;
+    left: 16px;
+    bottom: 14px;
+    color: var(--color-sage);
+    pointer-events: none;
+  }
+
+  .trade-map__loading[hidden] {
+    display: none;
+  }
+
+  .trade-map__network-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .trade-map__network-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  /* SVG map layers */
+  .trade-map__svg :global(.map-country) {
+    fill: #133c2d;
+    stroke: rgba(252, 252, 250, 0.13);
+    stroke-width: 0.75px;
+    transition:
+      fill 280ms var(--ease-out-editorial),
+      stroke 280ms var(--ease-out-editorial),
+      opacity 350ms var(--ease-out-editorial);
+  }
+
+  .trade-map__svg :global(.map-country--region) {
+    fill: #1c4e3c;
+  }
+
+  .trade-map__svg :global(.map-country--active) {
+    fill: #2d735a;
+    cursor: pointer;
+  }
+
+  .trade-map__svg :global(.map-country--active:hover),
+  .trade-map__svg :global(.map-country--active:focus-visible),
+  .trade-map__svg :global(.map-country--active.is-hovered) {
+    fill: #469478;
+    stroke: var(--color-gold-light);
+    stroke-width: 1.25px;
+    outline: none;
+  }
+
+  .trade-map__svg :global(.map-country--dimmed) {
+    opacity: 0.35;
+  }
+
+  .trade-map__svg :global(.map-arc) {
+    fill: none;
+    stroke-width: 1.25px;
+    stroke-linecap: round;
+    pointer-events: none;
+    transition: opacity 350ms var(--ease-out-editorial);
+  }
+
+  .trade-map__svg :global(.map-arc--import) {
+    stroke: #9bb3af;
+  }
+
+  .trade-map__svg :global(.map-arc--export) {
+    stroke: #e6b964;
+  }
+
+  .trade-map__svg :global(.map-arc--flow) {
+    stroke-dasharray: 5 7;
+    animation: mnx-arc-flow var(--arc-dur, 8s) linear infinite;
+  }
+
+  .trade-map__svg :global(.map-arc--flow-in) {
+    animation-direction: reverse;
+  }
+
+  @keyframes mnx-arc-flow {
+    from {
+      stroke-dashoffset: 0;
+    }
+    to {
+      stroke-dashoffset: -120;
+    }
+  }
+
+  .trade-map__svg :global(.map-hub-pulse) {
+    fill: none;
+    stroke: #e6b964;
+    stroke-width: 1.25px;
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: mnx-hub-pulse 2.6s ease-out infinite;
+  }
+
+  @keyframes mnx-hub-pulse {
+    0% {
+      transform: scale(1);
+      opacity: 0.8;
+    }
+    100% {
+      transform: scale(3.2);
+      opacity: 0;
+    }
+  }
+
+  .trade-map__svg :global(.map-marker-group) {
+    cursor: pointer;
+    transition: opacity 350ms var(--ease-out-editorial);
+  }
+
+  .trade-map__svg :global(.map-marker-group:focus-visible) {
+    outline: none;
+  }
+
+  .trade-map__svg :global(.map-marker-ring) {
+    fill: #0a2a1e;
+    stroke: #e6b964;
+    stroke-width: 1.4px;
+    transition: transform 220ms var(--ease-out-editorial);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .trade-map__svg :global(.map-marker-group:hover .map-marker-ring),
+  .trade-map__svg :global(.map-marker-group:focus-visible .map-marker-ring) {
+    transform: scale(1.4);
+    fill: #469478;
+  }
+
+  .trade-map__svg :global(.map-hub-label) {
+    fill: #e6b964;
+    font-family: var(--font-sans);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    pointer-events: none;
+  }
+
+  .trade-map__svg :global(.map-region-label) {
+    fill: rgba(252, 252, 250, 0.72);
+    font-family: var(--font-sans);
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .trade-map__svg :global(.map-arc--flow),
+    .trade-map__svg :global(.map-hub-pulse) {
+      animation: none;
+    }
+
+    .trade-map__svg :global(.map-hub-pulse) {
+      opacity: 0.35;
+    }
+  }
+</style>

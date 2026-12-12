@@ -1,0 +1,145 @@
+---
+import Button from '../ui/Button.astro';
+import LiveClock from '../ui/LiveClock.astro';
+import InquiryForm from './InquiryForm.astro';
+import { siteConfig, buildWhatsAppUrl } from '../../data/site.config';
+
+const whatsappHref = buildWhatsAppUrl(
+  'Hello Malik Nexus Exports, I would like to discuss a trade inquiry.',
+);
+---
+
+<section class="inquiry surface-canvas section-pad" aria-labelledby="inquiry-heading">
+  <div class="container">
+    <div class="grid-12 inquiry__grid">
+      <div class="inquiry__info">
+        <p class="type-eyebrow inquiry__eyebrow">07 · INQUIRY DESK</p>
+        <h2 id="inquiry-heading" class="type-h2 inquiry__heading" data-reveal="lines">
+          Tell us what you need to buy or sell.
+        </h2>
+
+        <hr class="rule-line inquiry__rule" data-reveal="rule" />
+
+        <div class="inquiry__whatsapp">
+          <Button
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            label="Chat on WhatsApp"
+            icon="whatsapp"
+            variant="primary-light"
+          />
+        </div>
+
+        <dl class="inquiry__details">
+          <div class="inquiry__detail-row">
+            <dt class="type-eyebrow inquiry__detail-label">Phones</dt>
+            <dd class="type-body tabular-nums inquiry__detail-val">
+              {
+                siteConfig.phones.map((phone, i) => (
+                  <>
+                    {i > 0 && <span aria-hidden="true"> · </span>}
+                    <a href={`tel:${phone.replace(/\s+/g, '')}`} class="link-underline">
+                      {phone}
+                    </a>
+                  </>
+                ))
+              }
+            </dd>
+          </div>
+
+          <div class="inquiry__detail-row">
+            <dt class="type-eyebrow inquiry__detail-label">Email</dt>
+            <dd class="type-body inquiry__detail-val">
+              <a href={`mailto:${siteConfig.email}`} class="link-underline">
+                {siteConfig.email}
+              </a>
+            </dd>
+          </div>
+
+          <div class="inquiry__detail-row">
+            <dt class="type-eyebrow inquiry__detail-label">Karachi Office</dt>
+            <dd class="type-body inquiry__detail-val">
+              {siteConfig.address.line1}, {siteConfig.address.line2}, {siteConfig.address.city},{' '}
+              {siteConfig.address.country}
+            </dd>
+          </div>
+
+          <div class="inquiry__detail-row">
+            <dt class="type-eyebrow inquiry__detail-label">Local Desk Time</dt>
+            <dd class="type-small inquiry__detail-val">
+              <LiveClock format="full" />
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="inquiry__form-col">
+        <InquiryForm formId="home-inquiry-form" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .inquiry__grid {
+    row-gap: 48px;
+    align-items: start;
+  }
+
+  .inquiry__info {
+    grid-column: 1 / -1;
+  }
+
+  .inquiry__form-col {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 1024px) {
+    .inquiry__info {
+      grid-column: 1 / span 5;
+    }
+
+    .inquiry__form-col {
+      grid-column: 7 / -1;
+    }
+  }
+
+  .inquiry__eyebrow {
+    color: var(--color-gold-text);
+    margin-bottom: 14px;
+  }
+
+  .inquiry__heading {
+    color: var(--color-forest);
+    margin-bottom: 28px;
+  }
+
+  .inquiry__rule {
+    margin-bottom: 28px;
+  }
+
+  .inquiry__whatsapp {
+    margin-bottom: 32px;
+  }
+
+  .inquiry__details {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .inquiry__detail-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .inquiry__detail-label {
+    color: var(--color-muted);
+  }
+
+  .inquiry__detail-val {
+    color: var(--color-ink);
+  }
+</style>

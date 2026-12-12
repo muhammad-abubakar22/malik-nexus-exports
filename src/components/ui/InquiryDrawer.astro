@@ -1,0 +1,303 @@
+---
+import Icon from './Icon.astro';
+import Button from './Button.astro';
+---
+
+<div
+  id="inquiry-drawer"
+  class="inquiry-drawer no-print"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="inquiry-drawer-title"
+  aria-hidden="true"
+  data-open="false"
+  transition:persist="site-inquiry-drawer"
+>
+  <div class="inquiry-drawer__scrim" data-inquiry-drawer-scrim></div>
+
+  <aside class="inquiry-drawer__panel">
+    <div class="inquiry-drawer__head">
+      <div class="inquiry-drawer__head-title">
+        <p class="type-eyebrow inquiry-drawer__eyebrow">RFQ MANIFEST</p>
+        <h2 id="inquiry-drawer-title" class="type-h3 inquiry-drawer__title">
+          Inquiry List (<span class="tabular-nums" data-inquiry-drawer-count>00</span>)
+        </h2>
+      </div>
+      <button
+        type="button"
+        class="inquiry-drawer__close"
+        data-inquiry-drawer-close
+        aria-label="Close inquiry list"
+      >
+        <Icon name="close" size={18} />
+      </button>
+    </div>
+
+    <div class="inquiry-drawer__body">
+      <div class="inquiry-drawer__empty" data-inquiry-drawer-empty>
+        <p class="type-body inquiry-drawer__empty-text">
+          Your inquiry list is empty. Add products or target markets while browsing to send one
+          combined quote request.
+        </p>
+        <div class="inquiry-drawer__empty-links">
+          <a href="/exports" class="link-underline">
+            <span>Explore exports</span>
+            <span class="link-arrow" aria-hidden="true">
+              <Icon name="arrow" size={14} />
+            </span>
+          </a>
+          <a href="/imports" class="link-underline">
+            <span>Explore imports</span>
+            <span class="link-arrow" aria-hidden="true">
+              <Icon name="arrow" size={14} />
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <ul class="inquiry-drawer__list" data-inquiry-drawer-list></ul>
+    </div>
+
+    <div class="inquiry-drawer__footer" data-inquiry-drawer-footer hidden>
+      <Button
+        href="/contact?from=list"
+        label="Send inquiry via form"
+        variant="primary-light"
+        fullWidth={true}
+      />
+      <a
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inquiry-drawer__whatsapp"
+        data-inquiry-drawer-whatsapp
+      >
+        <Icon name="whatsapp" size={16} />
+        <span>Send list on WhatsApp</span>
+      </a>
+    </div>
+  </aside>
+</div>
+
+<style>
+  .inquiry-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 170;
+    pointer-events: none;
+    visibility: hidden;
+    transition: visibility 0s linear 400ms;
+  }
+
+  .inquiry-drawer[data-open='true'] {
+    pointer-events: auto;
+    visibility: visible;
+    transition: visibility 0s linear 0s;
+  }
+
+  .inquiry-drawer__scrim {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(10, 42, 30, 0.32);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    transition: opacity 400ms var(--ease-out-editorial);
+  }
+
+  .inquiry-drawer[data-open='true'] .inquiry-drawer__scrim {
+    opacity: 1;
+  }
+
+  .inquiry-drawer__panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 82dvh;
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    border-top: 1px solid var(--color-line-strong);
+    display: flex;
+    flex-direction: column;
+    transform: translateY(100%);
+    transition: transform 400ms var(--ease-out-editorial);
+  }
+
+  .inquiry-drawer[data-open='true'] .inquiry-drawer__panel {
+    transform: translateY(0);
+  }
+
+  @media (min-width: 768px) {
+    .inquiry-drawer__panel {
+      left: auto;
+      top: 0;
+      bottom: 0;
+      width: 420px;
+      max-height: none;
+      border-top: 0;
+      border-left: 1px solid var(--color-line);
+      transform: translateX(100%);
+    }
+
+    .inquiry-drawer[data-open='true'] .inquiry-drawer__panel {
+      transform: translateX(0);
+    }
+  }
+
+  .inquiry-drawer__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .inquiry-drawer__eyebrow {
+    color: var(--color-gold-text);
+    margin-bottom: 4px;
+  }
+
+  .inquiry-drawer__title {
+    color: var(--color-forest);
+  }
+
+  .inquiry-drawer__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
+    border: 1px solid var(--color-line);
+    background: transparent;
+    color: var(--color-ink);
+  }
+
+  .inquiry-drawer__body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 28px;
+  }
+
+  .inquiry-drawer__empty[hidden],
+  .inquiry-drawer__footer[hidden] {
+    display: none;
+  }
+
+  .inquiry-drawer__empty-text {
+    color: var(--color-muted);
+    margin-bottom: 20px;
+  }
+
+  .inquiry-drawer__empty-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px 28px;
+  }
+
+  .inquiry-drawer__list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  :global(.inq-drawer-item) {
+    padding-block: 16px;
+    border-bottom: 1px solid var(--color-line);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  :global(.inq-drawer-item__top) {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  :global(.inq-drawer-item__tag) {
+    display: inline-block;
+    color: var(--color-gold-text);
+    margin-bottom: 4px;
+  }
+
+  :global(.inq-drawer-item__label) {
+    color: var(--color-forest);
+    font-weight: 500;
+  }
+
+  :global(.inq-drawer-item__remove) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--color-line);
+    background: transparent;
+    color: var(--color-muted);
+    font-size: 1.125rem;
+    flex-shrink: 0;
+  }
+
+  :global(.inq-drawer-item__remove:hover),
+  :global(.inq-drawer-item__remove:focus-visible) {
+    border-color: var(--color-error);
+    color: var(--color-error);
+  }
+
+  :global(.inq-drawer-item__qty) {
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid var(--color-line-strong);
+    padding: 6px 0;
+    font-size: var(--type-small);
+    background: transparent;
+    color: var(--color-ink);
+    outline: none;
+  }
+
+  :global(.inq-drawer-item__qty:focus) {
+    border-bottom-color: var(--color-gold);
+  }
+
+  .inquiry-drawer__footer {
+    padding: 20px 28px;
+    border-top: 1px solid var(--color-line);
+    background-color: var(--color-canvas);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .inquiry-drawer__whatsapp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    width: 100%;
+    border: 1px solid var(--color-forest);
+    color: var(--color-forest);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition:
+      background-color var(--dur-micro) var(--ease-out-editorial),
+      color var(--dur-micro) var(--ease-out-editorial);
+  }
+
+  .inquiry-drawer__whatsapp:hover,
+  .inquiry-drawer__whatsapp:focus-visible {
+    background-color: var(--color-forest);
+    color: var(--color-canvas);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .inquiry-drawer__scrim,
+    .inquiry-drawer__panel {
+      transition-duration: 180ms;
+    }
+  }
+</style>

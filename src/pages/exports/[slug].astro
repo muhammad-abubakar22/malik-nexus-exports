@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CategoryDetail from '../../components/sections/CategoryDetail.astro';
+import { exportCategories } from '../../data/exports';
+
+export function getStaticPaths() {
+  return exportCategories.map((cat) => ({
+    params: { slug: cat.slug },
+    props: { category: cat },
+  }));
+}
+
+const { category } = Astro.props;
+---
+
+<BaseLayout
+  title={category.seoTitle}
+  description={category.seoDescription}
+  headerTheme="light"
+  breadcrumbs={[
+    { name: 'Home', item: '/' },
+    { name: 'Exports', item: '/exports' },
+    { name: category.title, item: `/exports/${category.slug}` },
+  ]}
+>
+  <CategoryDetail category={category} />
+</BaseLayout>

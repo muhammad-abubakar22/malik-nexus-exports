@@ -1,0 +1,224 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import QuickFinder from '../../components/ui/QuickFinder.astro';
+import CategoryTile from '../../components/ui/CategoryTile.astro';
+import Button from '../../components/ui/Button.astro';
+import BackLink from '../../components/ui/BackLink.astro';
+import { importCategories } from '../../data/imports';
+import { isVisible } from '../../utils/visibility';
+
+const spanPattern = [
+  'dir-col-4',
+  'dir-col-4',
+  'dir-col-4',
+  'dir-col-5',
+  'dir-col-4',
+  'dir-col-3',
+  'dir-col-3',
+  'dir-col-5',
+  'dir-col-4',
+];
+
+const finderIndex = importCategories.map((cat) => ({
+  slug: cat.slug,
+  title: cat.title,
+  summary: cat.summary,
+  items: cat.items
+    .filter((item) => isVisible(item.status))
+    .map((item) => ({
+      id: item.id,
+      name: item.name,
+      searchBlob: [item.name, item.group ?? '', ...(item.variants ?? []), item.specNote ?? '']
+        .join(' ')
+        .toLowerCase(),
+    })),
+}));
+---
+
+<BaseLayout
+  title="Import Division | Malik Nexus Exports"
+  description="Biomedical equipment, fire safety, solar energy, electronics, chemicals, and industrial materials imported into Pakistan."
+  headerTheme="light"
+  breadcrumbs={[
+    { name: 'Home', item: '/' },
+    { name: 'Imports', item: '/imports' },
+  ]}
+>
+  <section class="dir-page surface-canvas">
+    <div class="container">
+      <header class="dir-page__head">
+        <div class="page-nav-row">
+          <BackLink href="/" label="Back to Home" />
+          <nav class="dir-page__breadcrumb type-eyebrow" aria-label="Breadcrumb">
+            <a href="/">Home</a>
+            <span aria-hidden="true"> / </span>
+            <span aria-current="page">Imports</span>
+          </nav>
+        </div>
+
+        <p class="type-eyebrow dir-page__eyebrow">02 · IMPORT DIVISION · GLOBAL SOURCING</p>
+        <h1 class="type-h1 dir-page__title" data-reveal="lines">
+          Imports, sourced to specification.
+        </h1>
+        <p class="type-body dir-page__desc">
+          Nine medical, fire-safety, energy, technology, chemical, and industrial categories sourced
+          from international markets into Pakistan.
+        </p>
+
+        <QuickFinder division="import" totalCount={importCategories.length} />
+      </header>
+
+      <hr class="rule-line" data-reveal="rule" />
+
+      <div class="dir-page__grid" data-directory-grid data-mask-grid>
+        {
+          importCategories.map((cat, idx) => (
+            <div
+              class={`dir-tile-wrap ${spanPattern[idx] ?? 'dir-col-4'}`}
+              data-directory-tile
+              data-slug={cat.slug}
+            >
+              <CategoryTile category={cat} colClass="dir-tile" />
+              <div class="dir-tile-wrap__matches" data-qf-matches hidden />
+            </div>
+          ))
+        }
+      </div>
+
+      <script type="application/json" data-directory-index set:html={JSON.stringify(finderIndex)} />
+    </div>
+  </section>
+
+  <section class="dir-callout surface-stone hairline-top section-pad">
+    <div class="container dir-callout__inner">
+      <div>
+        <p class="type-eyebrow dir-callout__eyebrow">CUSTOM SOURCING</p>
+        <h2 class="type-h2 dir-callout__title">
+          Need an industrial or commercial product not listed here?
+        </h2>
+      </div>
+      <Button href="/contact?type=import" label="Request sourcing" variant="primary-light" />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .dir-page {
+    padding-top: clamp(40px, 6vw, 72px);
+    padding-bottom: var(--section-pad);
+  }
+
+  .dir-page__head {
+    min-height: 28svh;
+    padding-bottom: clamp(36px, 5vw, 56px);
+  }
+
+  .dir-page__breadcrumb {
+    color: var(--color-muted);
+  }
+
+  .dir-page__eyebrow {
+    color: var(--color-gold-text);
+    margin-bottom: 12px;
+  }
+
+  .dir-page__title {
+    color: var(--color-forest);
+    margin-bottom: 18px;
+  }
+
+  .dir-page__desc {
+    color: var(--color-muted);
+  }
+
+  .dir-page__grid {
+    padding-top: clamp(40px, 5vw, 64px);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .dir-tile-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .dir-page__grid :global(.category-tile) {
+    background-color: var(--color-stone);
+  }
+
+  .dir-page__grid :global(.category-tile__caption) {
+    background-color: var(--color-stone);
+  }
+
+  .dir-page__grid :global(.category-tile:hover .category-tile__caption),
+  .dir-page__grid :global(.category-tile:focus-within .category-tile__caption) {
+    background-color: var(--color-surface);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .dir-page__grid:has(.category-tile:hover) :global(.category-tile:not(:hover) .category-tile__media) {
+      opacity: 0.88;
+    }
+  }
+
+  .dir-tile-wrap[hidden] {
+    display: none;
+  }
+
+  .dir-tile-wrap__matches {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .dir-tile-wrap__matches[hidden] {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .dir-page__grid {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+
+    .dir-tile-wrap {
+      grid-column: span 4;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .dir-page__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .dir-col-3 {
+      grid-column: span 3;
+    }
+
+    .dir-col-4 {
+      grid-column: span 4;
+    }
+
+    .dir-col-5 {
+      grid-column: span 5;
+    }
+  }
+
+  .dir-callout__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .dir-callout__eyebrow {
+    color: var(--color-gold-text);
+    margin-bottom: 10px;
+  }
+
+  .dir-callout__title {
+    color: var(--color-forest);
+  }
+</style>

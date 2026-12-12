@@ -1,0 +1,267 @@
+---
+import { Picture } from 'astro:assets';
+import Button from '../ui/Button.astro';
+import LiveClock from '../ui/LiveClock.astro';
+import { media } from '../../data/media';
+---
+
+<section class="hero surface-canvas" aria-labelledby="hero-heading">
+  <div class="hero__upper container" data-hero-scene>
+    <div class="hero__meta">
+      <p class="type-eyebrow hero__eyebrow">KARACHI, PAKISTAN · IMPORT &amp; EXPORT</p>
+      <p class="type-eyebrow tabular-nums hero__coords">
+        <span>24.8607° N, 67.0011° E · KARACHI</span>
+        <span aria-hidden="true"> · </span>
+        <LiveClock format="short" />
+      </p>
+      <span class="hero__meta-rule" data-hero-rule aria-hidden="true"></span>
+    </div>
+
+    <div class="hero__split grid-12">
+      <div class="hero__title-col">
+        <h1 id="hero-heading" class="type-display hero__title" data-hero-title>
+          From Pakistan’s fields to the world’s ports.
+        </h1>
+      </div>
+
+      <div class="hero__aside-col">
+        <p class="type-body hero__subline" data-hero-sub>
+          Malik Nexus Exports is a Karachi-based import and export company. Rice, produce, salt,
+          textiles, and seafood go out; medical, industrial, and commercial goods come in.
+        </p>
+
+        <div class="hero__actions" data-hero-actions>
+          <Button href="/contact" label="Request a quote" variant="primary-light" />
+          <Button href="/exports" label="View exports" variant="secondary-light" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero__media-wrap" data-hero-media>
+    <div class="hero__media-desktop" data-hero-media-desktop>
+      <Picture
+        src={media.heroPortWide.src}
+        alt={media.heroPortWide.alt}
+        widths={[768, 1280, 1680]}
+        sizes="100vw"
+        formats={['avif', 'webp']}
+        fallbackFormat="jpg"
+        loading="eager"
+        fetchpriority="high"
+        class="hero__img photo-grade"
+      />
+    </div>
+
+    <div class="hero__media-mobile">
+      <Picture
+        src={media.heroPortMobile.src}
+        alt={media.heroPortMobile.alt}
+        widths={[480, 768]}
+        sizes="100vw"
+        formats={['avif', 'webp']}
+        fallbackFormat="jpg"
+        loading="lazy"
+        decoding="async"
+        class="hero__img photo-grade"
+      />
+    </div>
+
+    <div class="hero__scroll-cue" aria-hidden="true">
+      <span class="hero__scroll-line"></span>
+      <span class="type-eyebrow hero__scroll-label">SCROLL</span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-top: clamp(20px, 3vw, 36px);
+    padding-bottom: clamp(24px, 3vw, 40px);
+  }
+
+  .hero__upper {
+    padding-bottom: clamp(28px, 4vw, 48px);
+  }
+
+  .hero__meta {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+    padding-bottom: 14px;
+    margin-bottom: clamp(24px, 3.5vw, 40px);
+  }
+
+  .hero__meta-rule {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background-color: var(--color-line);
+    transform-origin: left center;
+  }
+
+  .hero__eyebrow {
+    color: var(--color-gold-text);
+  }
+
+  .hero__coords {
+    color: var(--color-muted);
+  }
+
+  .hero__split {
+    align-items: end;
+    row-gap: 28px;
+  }
+
+  .hero__title-col {
+    grid-column: 1 / -1;
+  }
+
+  .hero__aside-col {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 1024px) {
+    .hero__title-col {
+      grid-column: 1 / span 8;
+    }
+
+    .hero__aside-col {
+      grid-column: 9 / -1;
+    }
+  }
+
+  .hero__title {
+    color: var(--color-forest);
+    max-width: 13ch;
+  }
+
+  .hero__subline {
+    color: var(--color-muted);
+    max-width: 42ch;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  @media (min-width: 480px) {
+    .hero__actions {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+  }
+
+  @media (max-width: 479px) {
+    .hero__actions :global(.mnx-btn) {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+
+  .hero__media-wrap {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .hero__media-desktop {
+    display: none;
+  }
+
+  .hero__media-mobile {
+    display: block;
+    padding-inline: var(--gutter-outer);
+  }
+
+  .hero__media-mobile :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  @media (min-width: 768px) {
+    .hero__media-mobile {
+      display: none;
+    }
+
+    .hero__media-desktop {
+      display: block;
+      height: 52svh;
+      min-height: 440px;
+      max-height: 640px;
+      clip-path: inset(0 var(--gutter-outer) 0 var(--gutter-outer));
+    }
+
+    .hero__media-desktop :global(picture),
+    .hero__media-desktop :global(img) {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .hero__scroll-cue {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .hero__scroll-cue {
+      position: absolute;
+      right: calc(var(--gutter-outer) + 24px);
+      bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      background-color: rgba(10, 42, 30, 0.72);
+      color: var(--color-canvas);
+      pointer-events: none;
+    }
+
+    .hero__scroll-line {
+      width: 44px;
+      height: 1px;
+      background-color: var(--color-gold-light);
+      transform-origin: left center;
+      animation: mnx-scroll-cue 2.8s var(--ease-in-out-wipe) infinite;
+    }
+
+    @keyframes mnx-scroll-cue {
+      0% {
+        transform: scaleX(0);
+        transform-origin: left center;
+      }
+      45% {
+        transform: scaleX(1);
+        transform-origin: left center;
+      }
+      55% {
+        transform: scaleX(1);
+        transform-origin: right center;
+      }
+      100% {
+        transform: scaleX(0);
+        transform-origin: right center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero__scroll-line {
+        animation: none;
+      }
+    }
+
+    .hero__scroll-label {
+      color: var(--color-canvas);
+    }
+  }
+</style>

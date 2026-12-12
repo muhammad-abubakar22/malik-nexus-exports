@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TradeMap from '../components/map/TradeMap.astro';
+import NetworkTable from '../components/map/NetworkTable.astro';
+---
+
+<BaseLayout
+  title="Global Trade Network | Malik Nexus Exports"
+  description="Interactive trade map and country directory linking Karachi, Pakistan with international import sourcing markets and global export inquiries."
+  headerTheme="dark"
+  breadcrumbs={[
+    { name: 'Home', item: '/' },
+    { name: 'Network', item: '/network' },
+  ]}
+>
+  <TradeMap mode="network" />
+  <NetworkTable />
+</BaseLayout>

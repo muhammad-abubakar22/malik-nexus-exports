@@ -1,0 +1,15 @@
+---
+interface Props {
+  label: string;
+  class?: string;
+}
+
+const { label, class: className = '' } = Astro.props;
+---
+
+<span class={`split-roll ${className}`.trim()}>
+  <span class="split-roll__track">
+    <span class="split-roll__primary">{label}</span>
+    <span class="split-roll__clone" aria-hidden="true">{label}</span>
+  </span>
+</span>

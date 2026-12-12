@@ -1,0 +1,273 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import Button from '../ui/Button.astro';
+import { siteConfig } from '../../data/site.config';
+import { isVisible } from '../../utils/visibility';
+
+const pdfPublicPath = path.join(
+  process.cwd(),
+  'public',
+  siteConfig.profilePdf.path.replace(/^\/+/, ''),
+);
+const hasPdfFile = fs.existsSync(pdfPublicPath);
+let pdfSizeLabel = siteConfig.profilePdf.sizeLabel;
+if (hasPdfFile) {
+  const bytes = fs.statSync(pdfPublicPath).size;
+  pdfSizeLabel =
+    bytes >= 1024 * 1024
+      ? `${(bytes / (1024 * 1024)).toFixed(1)} MB PDF`
+      : `${Math.max(1, Math.round(bytes / 1024))} KB PDF`;
+}
+
+const visibleCredentials = siteConfig.credentials.filter((cred) => isVisible(cred.status));
+---
+
+<section class="profile-band surface-stone hairline-top hairline-bottom" aria-labelledby="profile-heading">
+  <div class="container profile-band__inner">
+    <div class="profile-band__row grid-12">
+      <div class="profile-band__thumb-col">
+        <div class="profile-cover" aria-hidden="true">
+          <div class="profile-cover__top">
+            <span class="profile-cover__year tabular-nums">2026</span>
+            <span class="profile-cover__bar"></span>
+          </div>
+          <div class="profile-cover__title">
+            <span>MALIK NEXUS</span>
+            <span>EXPORTS</span>
+            <span>SMC PVT LTD</span>
+          </div>
+          <div class="profile-cover__foot">
+            <span>KARACHI, PAKISTAN</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-band__copy-col">
+        <p class="type-eyebrow profile-band__eyebrow">CORPORATE PROFILE · 2026</p>
+        <h3 id="profile-heading" class="type-h3 profile-band__heading">
+          Download the company profile
+        </h3>
+        <p class="type-body profile-band__desc">
+          A full overview of our Karachi export and import divisions, product catalogue, and direct
+          trade desk contacts ({hasPdfFile ? pdfSizeLabel : 'prepared on request'}).
+        </p>
+      </div>
+
+      <div class="profile-band__cta-col">
+        {
+          hasPdfFile ? (
+            <Button
+              href={siteConfig.profilePdf.path}
+              download
+              label={`Download Profile (${pdfSizeLabel})`}
+              icon="download"
+              variant="secondary-light"
+            />
+          ) : (
+            <Button
+              href="/contact?type=profile"
+              label="Request profile PDF"
+              icon="download"
+              variant="secondary-light"
+            />
+          )
+        }
+      </div>
+    </div>
+
+    {
+      visibleCredentials.length > 0 && (
+        <div class="profile-band__creds">
+          {visibleCredentials.map((cred) => (
+            <div class="profile-band__cred-item">
+              <span class="type-eyebrow profile-band__cred-label">{cred.label}</span>
+              <span class="type-small tabular-nums profile-band__cred-val">{cred.value}</span>
+            </div>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .profile-band__inner {
+    padding-block: clamp(48px, 6vw, 80px);
+  }
+
+  .profile-band__row {
+    align-items: center;
+    row-gap: 20px;
+  }
+
+  .profile-band__thumb-col {
+    grid-column: 1 / span 1;
+  }
+
+  .profile-band__copy-col {
+    grid-column: 2 / -1;
+  }
+
+  .profile-band__cta-col {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 767px) {
+    .profile-band__row {
+      grid-template-columns: 76px 1fr;
+      gap: 18px 16px;
+      align-items: start;
+    }
+
+    .profile-band__thumb-col {
+      grid-column: 1 / 2;
+    }
+
+    .profile-band__copy-col {
+      grid-column: 2 / -1;
+    }
+
+    .profile-cover {
+      max-width: 76px;
+      padding: 8px;
+    }
+
+    .profile-cover__title {
+      font-size: 0.5625rem;
+    }
+  }
+
+  @media (max-width: 479px) {
+    .profile-band__cta-col :global(.mnx-btn) {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .profile-band__row {
+      row-gap: 28px;
+    }
+
+    .profile-band__thumb-col {
+      grid-column: 1 / span 2;
+    }
+
+    .profile-band__copy-col {
+      grid-column: 3 / span 6;
+    }
+
+    .profile-band__cta-col {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .profile-band__thumb-col {
+      grid-column: 1 / span 2;
+    }
+
+    .profile-band__copy-col {
+      grid-column: 3 / span 6;
+    }
+
+    .profile-band__cta-col {
+      grid-column: 9 / -1;
+      display: flex;
+      justify-content: flex-end;
+    }
+  }
+
+  .profile-cover {
+    aspect-ratio: 3 / 4;
+    max-width: 120px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line-strong);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 460ms var(--ease-out-editorial);
+  }
+
+  .profile-band:hover .profile-cover {
+    transform: translateY(-4px);
+  }
+
+  .profile-cover__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .profile-cover__year {
+    font-size: 0.625rem;
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+
+  .profile-cover__bar {
+    flex: 1;
+    height: 3px;
+    background-color: var(--color-gold);
+  }
+
+  .profile-cover__title {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: 0.04em;
+    color: var(--color-forest);
+  }
+
+  .profile-cover__foot {
+    padding-top: 8px;
+    border-top: 2px solid var(--color-forest-deep);
+    font-size: 0.5rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--color-muted);
+  }
+
+  .profile-band__eyebrow {
+    color: var(--color-gold-text);
+    margin-bottom: 10px;
+  }
+
+  .profile-band__heading {
+    color: var(--color-forest);
+    margin-bottom: 8px;
+  }
+
+  .profile-band__desc {
+    color: var(--color-muted);
+  }
+
+  .profile-band__creds {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--color-line);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 48px;
+  }
+
+  .profile-band__cred-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .profile-band__cred-label {
+    color: var(--color-muted);
+  }
+
+  .profile-band__cred-val {
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+</style>

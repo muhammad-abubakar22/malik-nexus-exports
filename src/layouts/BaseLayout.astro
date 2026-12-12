@@ -1,0 +1,154 @@
+---
+import '@fontsource/hanken-grotesk/400.css';
+import '@fontsource/hanken-grotesk/500.css';
+import '@fontsource/hanken-grotesk/600.css';
+import hanken400LatinWoff2 from '@fontsource/hanken-grotesk/files/hanken-grotesk-latin-400-normal.woff2?url';
+
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/utilities.css';
+import '../styles/print.css';
+
+import { ClientRouter } from 'astro:transitions';
+import SkipLink from '../components/layout/SkipLink.astro';
+import StagingBanner from '../components/layout/StagingBanner.astro';
+import Header from '../components/layout/Header.astro';
+import MobileMenu from '../components/layout/MobileMenu.astro';
+import Footer from '../components/layout/Footer.astro';
+import InquiryDrawer from '../components/ui/InquiryDrawer.astro';
+import InquiryToast from '../components/ui/InquiryToast.astro';
+import { siteConfig } from '../data/site.config';
+import { SHOW_DRAFTS } from '../utils/visibility';
+
+export interface BreadcrumbItem {
+  name: string;
+  item: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  headerTheme?: 'light' | 'dark';
+  breadcrumbs?: BreadcrumbItem[];
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  headerTheme = 'light',
+  breadcrumbs = [],
+  noindex = false,
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://maliknexusexports.com').href;
+
+const organizationLd = {
+  '@context': 'https://schema.org',
+  '@type': ['Organization', 'LocalBusiness'],
+  name: siteConfig.legalName,
+  url: Astro.site?.href ?? 'https://maliknexusexports.com',
+  email: siteConfig.email,
+  telephone: siteConfig.phones,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: `${siteConfig.address.line1}, ${siteConfig.address.line2}`,
+    addressLocality: siteConfig.address.city,
+    addressCountry: 'PK',
+  },
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: siteConfig.address.coordinates.lat,
+    longitude: siteConfig.address.coordinates.lon,
+  },
+};
+
+const breadcrumbLd =
+  breadcrumbs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbs.map((crumb, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: crumb.name,
+          item: new URL(crumb.item, Astro.site ?? 'https://maliknexusexports.com').href,
+        })),
+      }
+    : null;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="preload" as="font" type="font/woff2" href={hanken400LatinWoff2} crossorigin="anonymous" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={siteConfig.legalName} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <script is:inline define:vars={{ showDrafts: SHOW_DRAFTS }}>
+      document.documentElement.classList.add('js');
+      try {
+        var dismissed = sessionStorage.getItem('mnx_staging_dismissed') === 'true';
+        document.documentElement.style.setProperty(
+          '--staging-banner-height',
+          showDrafts && !dismissed ? '36px' : '0px',
+        );
+      } catch (_e) {
+        document.documentElement.style.setProperty(
+          '--staging-banner-height',
+          showDrafts ? '36px' : '0px',
+        );
+      }
+    </script>
+
+    <script type="application/ld+json" set:html={JSON.stringify(organizationLd)} />
+    {breadcrumbLd && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />}
+
+    <ClientRouter />
+  </head>
+  <body id="top">
+    <SkipLink />
+    <StagingBanner />
+    <Header initialTheme={headerTheme} currentPath={Astro.url.pathname} />
+    <MobileMenu />
+
+    <main id="main-content" data-header-theme={headerTheme}>
+      <slot />
+    </main>
+
+    <Footer />
+    <InquiryDrawer />
+    <InquiryToast />
+
+    <script>
+      import '../scripts/lifecycle';
+    </script>
+  </body>
+</html>
+
+<style>
+  main[data-header-theme='light'] {
+    padding-top: calc(var(--header-height) + var(--staging-banner-height, 0px));
+  }
+
+  main[data-header-theme='dark'] {
+    padding-top: var(--staging-banner-height, 0px);
+  }
+</style>

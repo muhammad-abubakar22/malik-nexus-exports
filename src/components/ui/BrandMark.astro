@@ -1,0 +1,80 @@
+---
+interface Props {
+  showWordmark?: boolean;
+  class?: string;
+}
+
+const { showWordmark = true, class: className = '' } = Astro.props;
+---
+
+<span class={`brand-mark ${className}`.trim()}>
+  <!-- TODO: Replace geometric placeholder SVG with owner's official logo vector -->
+  <svg
+    class="brand-mark__symbol"
+    width="32"
+    height="32"
+    viewBox="0 0 48 48"
+    fill="none"
+    aria-hidden="true"
+  >
+    <path
+      d="M5 42V13H13.5L24 29.2L34.5 13H43V42H35.5V24.2L24 40.5L12.5 24.2V42H5Z"
+      fill="var(--brand-m-color)"
+    />
+    <path
+      d="M27.2 14.5C31.5 9.8 37.8 7.5 45.2 6.4C40.8 11.2 35.1 14.1 27.2 14.5Z"
+      fill="var(--brand-wing-color)"
+    />
+    <path
+      d="M29.5 8.6C33.4 5.1 38.6 3.3 45.2 2.4C41.2 6.2 36.1 8.2 29.5 8.6Z"
+      fill="var(--brand-wing-color)"
+    />
+  </svg>
+
+  {
+    showWordmark && (
+      <span class="brand-mark__text">
+        <span class="brand-mark__name">MALIK NEXUS</span>
+        <span class="brand-mark__sub">EXPORTS</span>
+      </span>
+    )
+  }
+</span>
+
+<style>
+  .brand-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-mark__symbol {
+    flex-shrink: 0;
+    transition: opacity var(--dur-ui) var(--ease-out-editorial);
+  }
+
+  .brand-mark__text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+  }
+
+  .brand-mark__name {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--brand-wordmark-color, var(--color-ink));
+    transition: color var(--dur-ui) var(--ease-out-editorial);
+  }
+
+  .brand-mark__sub {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    color: var(--brand-sub-color, var(--color-muted));
+    margin-top: 2px;
+    transition: color var(--dur-ui) var(--ease-out-editorial);
+  }
+</style>

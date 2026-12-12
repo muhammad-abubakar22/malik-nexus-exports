@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/sections/Hero.astro';
+import Statement from '../components/sections/Statement.astro';
+import Divisions from '../components/sections/Divisions.astro';
+import ExportShowcase from '../components/sections/ExportShowcase.astro';
+import ImportGrid from '../components/sections/ImportGrid.astro';
+import TradeMap from '../components/map/TradeMap.astro';
+import ProcessTimeline from '../components/sections/ProcessTimeline.astro';
+import WhyUs from '../components/sections/WhyUs.astro';
+import ProfileBand from '../components/sections/ProfileBand.astro';
+import InquirySection from '../components/sections/InquirySection.astro';
+---
+
+<BaseLayout
+  title="Malik Nexus Exports | Import & Export House — Karachi, Pakistan"
+  description="Malik Nexus Exports SMC Pvt Ltd is a Karachi-based import and export company handling rice, produce, salt, textiles, seafood, medical, and industrial goods."
+  headerTheme="light"
+>
+  <Hero />
+  <Statement />
+  <Divisions />
+  <ExportShowcase />
+  <ImportGrid />
+  <TradeMap mode="home" />
+  <ProcessTimeline />
+  <WhyUs />
+  <ProfileBand />
+  <InquirySection />
+</BaseLayout>

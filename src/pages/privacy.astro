@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BackLink from '../components/ui/BackLink.astro';
+import { siteConfig } from '../data/site.config';
+---
+
+<BaseLayout
+  title="Privacy Notice | Malik Nexus Exports"
+  description="Plain-language privacy notice for Malik Nexus Exports SMC Pvt Ltd."
+  headerTheme="light"
+  breadcrumbs={[
+    { name: 'Home', item: '/' },
+    { name: 'Privacy', item: '/privacy' },
+  ]}
+>
+  <section class="privacy-page surface-canvas section-pad">
+    <div class="container">
+      <div class="page-nav-row">
+        <BackLink href="/" label="Back to Home" />
+        <nav class="privacy-page__breadcrumb type-eyebrow" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true"> / </span>
+          <span aria-current="page">Privacy</span>
+        </nav>
+      </div>
+
+      <p class="type-eyebrow privacy-page__eyebrow">PRIVACY NOTICE</p>
+      <h1 class="type-h1 privacy-page__title">How we handle inquiries.</h1>
+
+      <div class="privacy-page__body">
+        <p class="type-body">
+          When you submit a trade inquiry through this website, {siteConfig.legalName} collects
+          only the contact and commercial details you provide: your name, company name, country,
+          email address or WhatsApp number, product of interest, and quantity or destination notes.
+        </p>
+        <p class="type-body">
+          This information is used solely by our Karachi desk to respond to your quotation or
+          sourcing request. We do not sell, rent, or publish visitor inquiry records.
+        </p>
+        <p class="type-body">
+          This site sets zero tracking cookies. Any inquiry list you assemble while browsing is
+          stored only in your browser’s local storage on your own device until you clear it.
+        </p>
+        <p class="type-body">
+          To request correction or deletion of an inquiry you submitted, email{' '}
+          <a href={`mailto:${siteConfig.email}`} class="link-underline">
+            {siteConfig.email}
+          </a>
+          .
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .privacy-page {
+    padding-top: clamp(40px, 6vw, 72px);
+  }
+
+  .privacy-page__breadcrumb {
+    color: var(--color-muted);
+  }
+
+  .privacy-page__eyebrow {
+    color: var(--color-gold-text);
+    margin-bottom: 12px;
+  }
+
+  .privacy-page__title {
+    color: var(--color-forest);
+    margin-bottom: 32px;
+  }
+
+  .privacy-page__body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 60ch;
+    color: var(--color-muted);
+  }
+</style>

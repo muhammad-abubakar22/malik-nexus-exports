@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://maliknexusexports.com/sitemap-index.xml

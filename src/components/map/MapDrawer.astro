@@ -1,0 +1,269 @@
+---
+import Icon from '../ui/Icon.astro';
+import Button from '../ui/Button.astro';
+---
+
+<div
+  class="map-drawer-root no-print"
+  data-map-drawer
+  data-open="false"
+  aria-hidden="true"
+>
+  <div class="map-drawer__scrim" data-map-drawer-scrim></div>
+
+  <aside
+    class="map-drawer__panel"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="map-drawer-title"
+  >
+    <div class="map-drawer__head">
+      <p class="type-eyebrow map-drawer__eyebrow" data-map-drawer-eyebrow>TRADE MARKET</p>
+      <button
+        type="button"
+        class="map-drawer__close"
+        data-map-drawer-close
+        aria-label="Close country details"
+      >
+        <Icon name="close" size={18} />
+      </button>
+    </div>
+
+    <div class="map-drawer__body">
+      <h3 id="map-drawer-title" class="type-h2 map-drawer__title" data-map-drawer-title></h3>
+
+      <div class="map-drawer__roles" data-map-drawer-roles></div>
+
+      <p class="type-body map-drawer__note" data-map-drawer-note hidden></p>
+
+      <div class="map-drawer__products" data-map-drawer-products-wrap hidden>
+        <p class="type-eyebrow map-drawer__subhead">Associated Categories</p>
+        <div class="map-drawer__chips" data-map-drawer-products></div>
+      </div>
+    </div>
+
+    <div class="map-drawer__footer">
+      <button
+        type="button"
+        class="map-drawer__add"
+        data-map-drawer-add
+        data-inquiry-add
+      >
+        <span>Add market to inquiry</span>
+        <Icon name="plus" size={15} />
+      </button>
+      <Button
+        href="/contact"
+        label="Inquire about this market"
+        variant="primary-light"
+        fullWidth={true}
+        class="map-drawer__cta"
+      />
+    </div>
+  </aside>
+</div>
+
+<div class="sr-only" aria-live="polite" data-map-live-status></div>
+
+<style>
+  .map-drawer-root {
+    position: fixed;
+    inset: 0;
+    z-index: 160;
+    pointer-events: none;
+    visibility: hidden;
+    transition: visibility 0s linear 400ms;
+  }
+
+  .map-drawer-root[data-open='true'] {
+    pointer-events: auto;
+    visibility: visible;
+    transition: visibility 0s linear 0s;
+  }
+
+  .map-drawer__scrim {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(10, 42, 30, 0.32);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    transition: opacity 400ms var(--ease-out-editorial);
+  }
+
+  .map-drawer-root[data-open='true'] .map-drawer__scrim {
+    opacity: 1;
+  }
+
+  .map-drawer__panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 82dvh;
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    border-top: 1px solid var(--color-line-strong);
+    display: flex;
+    flex-direction: column;
+    transform: translateY(100%);
+    transition: transform 400ms var(--ease-out-editorial);
+  }
+
+  .map-drawer-root[data-open='true'] .map-drawer__panel {
+    transform: translateY(0);
+  }
+
+  @media (min-width: 768px) {
+    .map-drawer__panel {
+      left: auto;
+      top: 0;
+      bottom: 0;
+      width: 420px;
+      max-height: none;
+      border-top: 0;
+      border-left: 1px solid var(--color-line);
+      transform: translateX(100%);
+    }
+
+    .map-drawer-root[data-open='true'] .map-drawer__panel {
+      transform: translateX(0);
+    }
+  }
+
+  .map-drawer__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .map-drawer__eyebrow {
+    color: var(--color-gold-text);
+  }
+
+  .map-drawer__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -10px;
+    border: 1px solid var(--color-line);
+    background: transparent;
+    color: var(--color-ink);
+  }
+
+  .map-drawer__close:hover,
+  .map-drawer__close:focus-visible {
+    border-color: var(--color-forest);
+    color: var(--color-forest);
+  }
+
+  .map-drawer__body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .map-drawer__title {
+    color: var(--color-forest);
+  }
+
+  .map-drawer__roles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .map-drawer__roles :global(span) {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    background-color: var(--color-mist);
+    color: var(--color-forest);
+    border: 1px solid var(--color-line);
+  }
+
+  .map-drawer__note {
+    color: var(--color-muted);
+  }
+
+  .map-drawer__subhead {
+    color: var(--color-muted);
+    margin-bottom: 12px;
+  }
+
+  .map-drawer__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .map-drawer__chips :global(a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 1px solid var(--color-line-strong);
+    font-size: var(--type-small);
+    color: var(--color-forest);
+    transition:
+      background-color var(--dur-micro) var(--ease-out-editorial),
+      color var(--dur-micro) var(--ease-out-editorial);
+  }
+
+  .map-drawer__chips :global(a:hover),
+  .map-drawer__chips :global(a:focus-visible) {
+    background-color: var(--color-forest);
+    color: var(--color-canvas);
+    border-color: var(--color-forest);
+  }
+
+  .map-drawer__footer {
+    padding: 20px 28px;
+    border-top: 1px solid var(--color-line);
+    background-color: var(--color-canvas);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .map-drawer__add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    width: 100%;
+    border: 1px solid var(--color-forest);
+    background: transparent;
+    color: var(--color-forest);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition:
+      background-color var(--dur-micro) var(--ease-out-editorial),
+      color var(--dur-micro) var(--ease-out-editorial);
+  }
+
+  .map-drawer__add:hover,
+  .map-drawer__add:focus-visible {
+    background-color: var(--color-forest);
+    color: var(--color-canvas);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .map-drawer__scrim,
+    .map-drawer__panel {
+      transition-duration: 180ms;
+    }
+  }
+</style>
